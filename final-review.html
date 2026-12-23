@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>期末复习 · 87题刷题（官方答案版）</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eef2f7;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:#1f2937}
+.wrap{max-width:820px;margin:0 auto;min-height:100vh;background:#fff;padding:28px 26px 60px;box-shadow:0 0 24px rgba(0,0,0,.06)}
+h1{font-size:23px;text-align:center;margin:6px 0 4px;color:#0b1220}
+.meta{text-align:center;color:#6b7280;font-size:13.5px;margin-bottom:20px;line-height:1.6}
+.homebtns{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.big{display:block;width:100%;border:0;border-radius:14px;padding:16px 18px;background:#eff6ff;text-align:left;cursor:pointer}
+.big:hover{background:#dbeafe}
+.big b{display:block;font-size:17px;color:#1d4ed8}
+.big span{display:block;font-size:13.5px;color:#6b7280;margin-top:4px}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{border:0;background:#f3f4f6;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer;color:#374151}
+.prog{margin-left:auto;font-size:13.5px;color:#6b7280;font-variant-numeric:tabular-nums}
+.prog b{color:#0b6e4f}
+.tag{display:inline-block;font-size:12px;color:#1d4ed8;background:#eff6ff;border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.q{font-size:16px;font-weight:700;line-height:1.65;margin:4px 0 14px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid #e5e7eb;background:#fff;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.55;margin:8px 0;cursor:pointer;color:#1f2937}
+.opt:hover{border-color:#93c5fd;background:#f8faff}
+.opt:disabled{cursor:default}
+.opt.right{border-color:#0b6e4f;background:#ecfdf5;color:#0b6e4f;font-weight:700}
+.opt.wrong{border-color:#dc2626;background:#fef2f2;color:#dc2626;font-weight:700}
+.opt .L{font-weight:700;margin-right:8px}
+.fb{border-radius:12px;padding:14px 16px;margin-top:14px;font-size:14.5px;line-height:1.7}
+.fb.ok{background:#ecfdf5;color:#065f46}
+.fb.no{background:#fef2f2;color:#991b1b}
+.fb b{font-size:15px}
+.next{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;background:#1d4ed8;color:#fff;margin-top:16px;cursor:pointer}
+.next:active{opacity:.85}
+.result{text-align:center;padding:30px 0 10px}
+.result .sc{font-size:44px;font-weight:800;color:#0b6e4f}
+.result .sub{color:#6b7280;font-size:14px;margin:8px 0 22px}
+.browse .card{border:1px solid #e5e7eb;border-radius:12px;margin:10px 0;overflow:hidden}
+.browse summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:14.5px;line-height:1.6;display:flex;gap:10px;align-items:baseline}
+.browse summary::-webkit-details-marker{display:none}
+.browse summary .no{flex:0 0 auto;font-weight:800;color:#6b7280;font-size:13px}
+.browse .bd{padding:0 14px 14px;border-top:1px dashed #f3f4f6}
+.search{width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;font-size:14.5px;margin-bottom:8px}
+.cnt{font-size:12.5px;color:#6b7280;margin-bottom:6px}
+.ans{color:#0b6e4f;font-weight:700;margin:10px 0 6px;font-size:14.5px}
+.tip{color:#6b7280;font-size:13.5px;line-height:1.7}
+.hidden{display:none}
+@media (max-width:520px){.wrap{padding:20px 14px 50px}h1{font-size:20px}.q{font-size:15.5px}.opt{font-size:14.5px}}
+</style></head><body><div class="wrap">
+<div id="v-home">
+  <h1>期末复习 · 刷题模拟</h1>
+  <div class="meta">《数据库原理与应用》期末复习（重点知识点）· 87 题<br>全部答案以学习通判卷页<b style="color:#0b6e4f">官方公布答案</b>逐题核对 · 2026-12-23</div>
+  <div class="homebtns">
+    <button class="big" id="b-practice"><b>练习模式 · 87 题逐题作答</b><span>答完立即判分并看解析，结束显示成绩与错题</span></button>
+    <button class="big" id="b-browse"><b>背题速览 · 浏览全部 87 题</b><span>展开查看官方答案与解析，可搜索</span></button>
+  </div>
+</div>
+<div id="v-practice" class="hidden">
+  <div class="topbar"><button class="back" id="p-exit">‹ 退出</button><div class="prog" id="p-prog"></div></div>
+  <div id="p-body"></div>
+</div>
+<div id="v-browse" class="hidden">
+  <div class="topbar"><button class="back" id="b-exit">‹ 返回</button></div>
+  <div class="browse">
+    <input class="search" id="bq" placeholder="搜索题干 / 考点 / 答案关键词">
+    <div class="cnt" id="b-cnt"></div>
+    <div id="b-list"></div>
+  </div>
+</div>
+</div>
+<script>
+var BANK = [{"id":"dbf-1","tag":"综合考点","q":"若系统在运行过程中，由于某种硬件故障，使存储在外存上的数据部分损失或全部损失，这种情况称为_______。","opts":["系统故障","介质故障","事务故障","运行故障"],"ans":1,"tip":"官方答案：介质故障"},{"id":"dbf-2","tag":"三级级次","q":"在数据库技术中，把数据库的结构被划分为外模式、模式和内模式，分别对应用户级、_____和存储级三个层次。","opts":["管理员级","内部级","外部级","概念级"],"ans":3,"tip":"外模式-用户级，模式-概念级，内模式-存储级。"},{"id":"dbf-3","tag":"索引与更新","q":"关于索引作用的描述，不正确的是____。","opts":["索引可以加快表之间的链接","索引可以加快数据查询速度","索引可以保证数据的唯一性","索引可以加快数据更新速度"],"ans":3,"tip":"索引不加快更新——每次更新还要维护索引结构，写入反而变慢；唯一索引可辅助保证唯一性。"},{"id":"dbf-4","tag":"COUNT函数","q":"下面关于count函数在SELECT中的说法中，最为准确的是（ ）。","opts":["count函数中的参数只能是一个数值型字段","count默认用来统计值的个数","count统计时所有的null只能算作1个","count默认用来统计不重复的值的个数"],"ans":1,"tip":"count(列)统计该列非NULL值的个数，不默认去重；去重需 count(distinct col)。"},{"id":"dbf-5","tag":"综合考点","q":"使用SQL定义事务的命令中，不包括________。","opts":["END TRANSACTION","ROLLBACK","COMMIT","BEGIN TRANSACTION"],"ans":0,"tip":"官方答案：END TRANSACTION"},{"id":"dbf-6","tag":"LIKE通配符","q":"要查询book表中所有书名中包含“计算机”的书籍情况，可用_______语句。","opts":["SELECT * FROM book WHERE book_name LIKE ‘%计算机*’","SELECT * FROM book WHERE book_name =‘%计算机%’","SELECT * FROM book WHERE book_name LIKE ‘%计算机%’","SELECT * FROM book WHERE book_name LIKE ‘*计算机*’"],"ans":2,"tip":"%匹配任意长度任意字符，须配合LIKE使用；=不能配通配符，*不是SQL通配符。"},{"id":"dbf-7","tag":"插入异常","q":"关系规范化中的插入操作异常是指_____。","opts":["不该插入的数据被插入","应该删除的数据未被删除","应该插入的数据未被插入","不该删除的数据被删除"],"ans":2,"tip":"插入异常：该插入的数据因结构问题插不进去。"},{"id":"dbf-8","tag":"综合考点","q":"下面哪个不是数据库系统必须提供的数据控制功能_____。","opts":["冗余性控制","并发控制","安全性控制","完整性控制"],"ans":0,"tip":"官方答案：冗余性控制"},{"id":"dbf-9","tag":"关键字","q":"关系模型中，关系的关键字是_______。","opts":["以上都不是","可由一个或多个其值能惟一标识该关系模式中任何元组的属性组成","至多由一个属性组成","可由多个任意属性组成"],"ans":1,"tip":"关键字（码）：能唯一标识元组的最小属性集，可以是单个属性也可以是组合属性。"},{"id":"dbf-10","tag":"INSERT与约束","q":"若用如下的SQL语句创建了一个表S: CREATE TABLE S（ SID CHAR（6） NOT NULL， SNAME CHAR（8） NOT NULL， SEX CHAR（2）， AGE INT） 今向S表插入如下行时，_____可以被插入。","opts":["（‘陈道一’，‘男’，32）","（'990746'，'张为',null,null）","（'992345'，NULL，'女'，25）","（'991001', '李明芳'，女，'23'）"],"ans":1,"tip":"SNAME NOT NULL——张为行给sname/age传null合法（SEX、AGE可空）；其余行NULL进非空列或值个数不符。"},{"id":"dbf-11","tag":"综合考点","q":"下列关于存储过程的优点描述中，不正确的是____。","opts":["有利于减少网络流量","可以保证数据的完整性","可以作为安全机制使用","预编译之后,执行速度快"],"ans":1,"tip":"官方答案：可以保证数据的完整性"},{"id":"dbf-12","tag":"课程口径","q":"下面内容不属于DBMS安全控制模型的是（ ）。","opts":["存取控制策略","入侵检测","审计","数据文件保护"],"ans":3,"tip":"官方答案：数据文件保护不属于DBMS安全控制模型（属于OS层职责）。"},{"id":"dbf-13","tag":"综合考点","q":"事务是数据库进行的基本工作单位。如果一个事务执行成功，则全部更新提交；如果一个事务执行失败，则已做过的更新被恢复原状，好像整个事务从未有过这些更新，这样保持了数据库处于________状态。","opts":["完整性","安全性","可靠性","一致性"],"ans":3,"tip":"官方答案：一致性"},{"id":"dbf-14","tag":"数据库存储","q":"在数据库中存储的内容是_________。","opts":["数据以及数据之间的联系","数据模型","信息","数据"],"ans":0,"tip":"数据库既存数据本身，也存数据之间的联系——这是相对文件系统的重要优势。"},{"id":"dbf-15","tag":"综合考点","q":"解决并发操作带来的数据不一致性，普遍采用_____技术。","opts":["恢复","封锁","存取控制","协商"],"ans":1,"tip":"官方答案：封锁"},{"id":"dbf-16","tag":"物理独立性","q":"数据库系统中，数据的物理独立性是指________。","opts":["用户的数据与数据在磁盘中的存储方式是相互独立的","数据库与数据库管理系统的相互独立","用户程序与DBMS的相互独立","应用程序与数据库中数据的逻辑结构相互独立"],"ans":0,"tip":"物理独立性：应用程序不受磁盘存储方式改变的影响；逻辑独立性针对的是全局逻辑结构。"},{"id":"dbf-17","tag":"综合考点","q":"在数据库并发访问中可能存在“脏读”，此处的“脏数据”是指______。","opts":["未提交随后又被撤销的数据","回退的数据","未回退的数据","未提交的数据"],"ans":0,"tip":"官方答案：未提交随后又被撤销的数据"},{"id":"dbf-18","tag":"M:N转换","q":"从E-R模型关系向关系模型转换时，一个M∶N联系转换为关系模型时，按照转换规则该关系模式的主键_____。","opts":["包含了两端实体的主键","是M端实体的主键","是两端实体主键的组合","是N端实体的主键"],"ans":0,"tip":"课程口径：M:N联系独立成表，主键【包含两端实体的主键】（组合键），不选单端主键。"},{"id":"dbf-19","tag":"数据库目的","q":"在软件系统中应用数据库的主要目的是为了解决__________的问题。","opts":["数据保密","数据量大","数据完整性","数据共享"],"ans":3,"tip":"数据库的核心价值：集中管理、数据共享、减少冗余、多用户并发使用。"},{"id":"dbf-20","tag":"综合考点","q":"关系数据库中并发控制的基本单位是_____。","opts":["脚本","进程","事务","程序"],"ans":2,"tip":"官方答案：事务"},{"id":"dbf-21","tag":"三级模式","q":"在数据库系统中,通常用三级模式来描述数据库,其中_______是用户与数据库的接口,是应用程序可见到的数据描述。","opts":["内模式","外模式","模式","概念模式"],"ans":1,"tip":"外模式是用户与数据库的接口、应用程序可见的数据描述（用户级）；模式=概念级全局逻辑结构；内模式=存储级物理结构。"},{"id":"dbf-22","tag":"删除异常","q":"关系规范化中的删除操作异常是指_____。","opts":["应该插入的数据未被插入","不该删除的数据被删除","不该插入的数据被插入","应该删除的数据未被删除"],"ans":1,"tip":"删除异常：删除某元组时连带丢掉了本不该删除的其他信息。"},{"id":"dbf-23","tag":"并发问题","q":"并发操作不加以控制所出现的问题中，不包括（ ）。","opts":["丢失更新","不可重复写","脏读","不可重复读"],"ans":1,"tip":"不可重复写是干扰项——并发操作失控的问题只有丢失更新、脏读（读脏数据）、不可重复读。"},{"id":"dbf-24","tag":"综合考点","q":"下面的内容不属于数据库系统安全控制模型的结构的是（ ）。","opts":["DBMS层的存取权限控制","应用层的用户标识与鉴定","OS层的安全保护","网络层的传输控制"],"ans":3,"tip":"官方答案：网络层的传输控制"},{"id":"dbf-25","tag":"综合考点","q":"三个级别封锁协议的主要区别，不包括（ ）。","opts":["加锁类型","加锁范围","加锁时间","解锁时间"],"ans":1,"tip":"官方答案：加锁范围"},{"id":"dbf-26","tag":"AND/OR运算","q":"关于查询条件中and和or运算符的使用，下面说法明显不正确的是（ ）","opts":["and一般用于不同字段的查询条件联用","or可以用任意字段的查询条件联用","or都是短路运算符，当多个条件出现一个false时，即可得到最终结果","and用于同一个字段的查询条件联用一般无意义"],"ans":2,"tip":"or遇true即短路、and遇false才短路——【出现一个false即可得最终结果】对or不成立。"},{"id":"dbf-27","tag":"m:n处理","q":"如果两个实体之间的联系是m∶n，则进一步的处理正确的是____。","opts":["需要合并两个实体","需要引入第三个交叉关系","可以引入第三个交叉关系","不需要引入第三个交叉关系"],"ans":1,"tip":"M:N联系转换为关系模型时必须独立建表（引入交叉关系），两端主键进表作外键并组成主键。"},{"id":"dbf-28","tag":"信息特征","q":"下面关于信息的特征描述中，错误的是（ ）。","opts":["信息是可以感知的","信息是可存储、加工、传递和不能再生的","信息源于物质或能量","信息是有时效性和有价值的"],"ans":1,"tip":"信息可以复制再生、共享不损耗——【不能再生的】说法错误。"},{"id":"dbf-29","tag":"DISTINCT","q":"SELECT语句中去掉重复记录的关键字是______。","opts":["distinct","all","any","some"],"ans":0,"tip":"DISTINCT 去除结果中的重复行。"},{"id":"dbf-30","tag":"联系类型","q":"设一个仓库存放多种商品，同一种商品只能存放在一个仓库中，商品与仓库是______联系。","opts":["一对一","多对一","多对多","一对多"],"ans":1,"tip":"一种商品只在一个仓库（1端），一个仓库存多种商品（n端），商品:仓库=n:1即多对一。"},{"id":"dbf-31","tag":"综合考点","q":"多用户的数据库系统的目标之一是使它的每个用户好像面对着一个单用户的数据库一样使用它，为此数据库系统必须进行_______。","opts":["完整性控制","安全性控制","可靠性控制","并发控制"],"ans":3,"tip":"官方答案：并发控制"},{"id":"dbf-32","tag":"综合考点","q":"事务的持久性是指______。","opts":["事务一旦提交,对数据库的改变是永久的","一个事务内部的操作及使用的数据对并发的其他事务是隔离的","事务必须是使数据库从一个一致性状态变到另一个一致性状态","事务中包括的所有操作要么都做,要么都不做"],"ans":0,"tip":"官方答案：事务一旦提交,对数据库的改变是永久的"},{"id":"dbf-33","tag":"视图特性","q":"以下视图的描述不正确的是______。","opts":["视图是虚拟表","使用视图可以加快查询语句的执行速度","视图是外模式","使用视图可以加快查询语句的编写"],"ans":1,"tip":"视图不加快查询执行（还多一层转换）；它加快的是语句的编写。"},{"id":"dbf-34","tag":"综合考点","q":"下面关于触发器功能的描述重，错误的是____。","opts":["可以强化约束","能够级联运行","可以调用存储过程","能够提高安全性"],"ans":3,"tip":"官方答案：能够提高安全性"},{"id":"dbf-35","tag":"安全控制模型","q":"关系数据库安全控制模型中，不包括________。","opts":["操作系统安全保护","存储设备安全保护","用户存取权限控制","用户标识与鉴定"],"ans":1,"tip":"DBMS安全控制模型含用户标识与鉴定、用户存取权限控制、操作系统安全保护；存储设备安全保护属于OS/硬件层职责，不在其列（同单元测试三第13题口径）。"},{"id":"dbf-36","tag":"数据独立性","q":"下列关于数据库系统的数据独立性的理解中，最全面和最准确是________。","opts":["不会因为数据的变化而影响应用程序","不会因为某些存储结构的变化而影响其他的存储结构","不会因为系统数据存储结构与数据逻辑结构的变化而影响应用程序","不会因为存储策略的变化而影响存储结构"],"ans":2,"tip":"数据独立性=应用程序与存储结构、逻辑结构双向解耦，D的表述最完整。"},{"id":"dbf-37","tag":"部分函数依赖","q":"在R(U)中,如果X→Y,并且对于X的某个真子集X’,有X’→Y,则称Y对X（ ）函数依赖。","opts":["平凡","完全","部分","传递"],"ans":2,"tip":"X的真子集就能决定Y ⇒ 部分函数依赖；完全依赖要求任何真子集都不能决定Y。"},{"id":"dbf-38","tag":"内模式","q":"在数据库三级模式结构中，描述数据库中数据组织与存储的是_____。","opts":["概念模式","外模式","模式","内模式"],"ans":3,"tip":"内模式（存储模式）描述数据的物理组织和存储方式。"},{"id":"dbf-39","tag":"综合考点","q":"在关系数据库中，当数据表被修改时，系统会自动执行的数据库对象是____。","opts":["触发器","存储过程","其他数据库对象","视图"],"ans":0,"tip":"官方答案：触发器"},{"id":"dbf-40","tag":"第一范式","q":"关于关系模式属性的说法中，正确的是______。","opts":["任何属性均可再分","属性命名在该关系模式中可以不惟一","任何属性不可再分","以上都不是"],"ans":2,"tip":"第一范式要求属性原子、不可再分；属性命名在关系模式内必须唯一。"},{"id":"dbf-41","tag":"投影运算","q":"在关系代数中，对一个关系做投影操作后，新关系的元组个数______原来关系的元组个数。","opts":["小于","等于","大于","小于或等于"],"ans":3,"tip":"投影会去掉重复列带来的重复行（结果仍是集合），元组数小于或等于原关系。"},{"id":"dbf-42","tag":"索引加速","q":"索引是在基本表的列上建立的一种数据库对象，它同基本表分开存储，使用它能够加快数据的________速度。","opts":["查询","更新","删除","插入"],"ans":0,"tip":"索引的核心作用：加快查询（检索）速度。"},{"id":"dbf-43","tag":"联系的元数","q":"概念模型中的主要结构是实体和联系，联系发生在实体之间，可与_____实体有关。","opts":["1个","2个或2个以上","0个","1个或1个以上"],"ans":3,"tip":"课程口径：承认一元（递归）联系，如员工-管理-员工，联系可与1个或1个以上实体有关。"},{"id":"dbf-44","tag":"综合考点","q":"在数据系统中，对存取权限的定义称为_______。","opts":["审计","定义","授权","命令"],"ans":2,"tip":"官方答案：授权"},{"id":"dbf-45","tag":"综合考点","q":"_____是DBMS的基本单位，它是用户定义的一组逻辑一致的程序序列。","opts":["文件","事务","命令","程序"],"ans":1,"tip":"官方答案：事务"},{"id":"dbf-46","tag":"综合考点","q":"下面关于触发器的描述，错误的是____。","opts":["触发器在执行时会有跟触发器表结构相同的临时对象存在","删除触发器可以使用DROP TRIGGER命令","触发器可以用来定义比CHECK约束更复杂的规则","触发器是一种特殊的存储过程，用户可以直接调用"],"ans":3,"tip":"官方答案：触发器是一种特殊的存储过程，用户可以直接调用"},{"id":"dbf-47","tag":"外连接","q":"关于外连接的使用，下面说法中，最为准确的是（ ）。","opts":["查询每一个成绩对应的选课信息，都需要使用外连接","带“每一个”或“所有”含义的查询必须外连接","外连接的结果就是内连接的结果再并集上不符合连接条件的数据。","每一个学生的选课信息结果应该包含选了课的学生选课信息及没选课的学生的信息"],"ans":3,"tip":"外连接的经典用途：结果要包含无匹配行的信息（没选课的学生）；【必须外连接】太绝对，D的定义也不严谨。"},{"id":"dbf-48","tag":"ORDER BY","q":"SELECT语句中用于对查询结果进行排序的是_______子句。","opts":["GROUP BY","WHERE","无需额外子句","ORDER BY"],"ans":3,"tip":"ORDER BY 排序；GROUP BY 分组。"},{"id":"dbf-49","tag":"综合考点","q":"存储过程的参数类型不包括（ ）。","opts":["outin类型的输出输入参数","out类型的输出参数","in类型的输入参数","inout类型的输入输出参数"],"ans":0,"tip":"官方答案：outin类型的输出输入参数"},{"id":"dbf-50","tag":"E-R图符号","q":"数据库概念设计的E-R方法中，用属性描述实体的特征，属性在E-R图中，用_____表示。","opts":["矩形","菱形","椭圆形","四边形"],"ans":2,"tip":"实体-矩形，联系-菱形，属性-椭圆；多值属性双椭圆，派生属性虚线椭圆。"},{"id":"dbf-51","tag":"2NF","q":"将1NF规范为2NF，应________。","opts":["消除了主属性对键的部分函数依赖和传递函数依赖","消除了非主属性对键的部分函数依赖","消除了非主属性对键的传递函数依赖","使每一个非主属性都不传递函数依赖于主键"],"ans":1,"tip":"1NF→2NF：消除非主属性对码的部分函数依赖；2NF→3NF才处理传递依赖。"},{"id":"dbf-52","tag":"三级模式","q":"在数据库的三级模式结构中，描述数据库中全体数据的全局逻辑结构和特征的是_____。","opts":["内模式","模式","存储模式","外模式"],"ans":1,"tip":"模式（概念模式）=全局逻辑结构；外模式是局部视图；内模式是存储描述。"},{"id":"dbf-53","tag":"综合考点","q":"对并发操作若不加以控制，可能会带来数据库的_______问题。","opts":["不安全","死机","不一致","死锁"],"ans":2,"tip":"官方答案：不一致"},{"id":"dbf-54","tag":"综合考点","q":"数据库管理系统通常提供授权功能来控制不同用户访问数据的权限，这主要是为了实现数据库的_______。","opts":["可靠性","一致性","完整性","安全性"],"ans":3,"tip":"官方答案：安全性"},{"id":"dbf-55","tag":"故障类型","q":"若系统在运行过程中，由于某种原因，造成系统停止运行，致使事务在执行过程中以非控制方式终止，这时内存中的信息丢失，而存储在外存上的数据未受影响，这种情况称为_____。","opts":["事务故障","介质故障","系统故障","运行故障"],"ans":2,"tip":"系统故障=系统停止运行致内存信息丢失、外存数据未受影响；介质故障才是外存数据部分/全部损失（同卷第1题）；事务故障=事务非预期终止。"},{"id":"dbf-56","tag":"课程口径","q":"若事务T对数据R已经加X锁，则其他事务对数据R_______。","opts":["可以加S锁不能加X锁","可以加S锁也可以加X锁","不能加任何锁","不能加S锁可以加X锁"],"ans":2,"tip":"X锁排他：加X锁后其他事务不能再加任何锁。"},{"id":"dbf-57","tag":"综合考点","q":"日志文件是数据库重要的文件类型，其用于记录________。","opts":["程序运行过程","程序执行的结果","数据操作","对数据的所有更新操作"],"ans":3,"tip":"官方答案：对数据的所有更新操作"},{"id":"dbf-58","tag":"BETWEEN","q":"SQL语句中，与“X between 10 and 20”等效的是______。","opts":["X>=10 and X<=20","X<10 or X>20","X in (10, 20)","X>10 and X<20"],"ans":0,"tip":"BETWEEN 含上下边界，等价于 X>=10 AND X<=20。"},{"id":"dbf-59","tag":"事务ACID","q":"事务的隔离性是指______。","opts":["事务必须是使数据库从一个一致性状态变到另一个一致性状态","事务中包括的所有操作要么都做,要么都不做","一个事务内部的操作及使用的数据对并发的其他事务是隔离的","事务一旦提交,对数据库的改变是永久的"],"ans":2,"tip":"隔离性=一个事务内部的操作及使用的数据对并发的其他事务是隔离的；【一致状态到一致状态】=一致性，【要么都做要么都不做】=原子性，【提交后改变永久】=持久性。"},{"id":"dbf-60","tag":"DBMS","q":"计算机中支持数据库各种操作的软件系统叫__________。","opts":["操作系统","命令系统","数据库管理系统","数据库系统"],"ans":2,"tip":"DBMS是管理数据库的系统软件；数据库系统DBS=硬件+DBMS+数据库+人员。"},{"id":"dbf-61","tag":"参照完整性","q":"关系数据库中，参照完整性规则是对_____的约束。","opts":["外表","候选键","外键","主键"],"ans":2,"tip":"参照完整性约束的是外键：外键取值必须参照主表中已存在的元组，或为空。"},{"id":"dbf-62","tag":"函数依赖语义","q":"在关系模式R中，函数依赖X→Y的语义是_____。","opts":["在R的每一关系中，若两个元组的X值相等，则Y值也相等","在R的某每一关系中，Y值应与X值相等","在R的某一关系中，Y值应与X值相等","在R的某一关系中，若两个元组的X值相等，则Y值也相等"],"ans":0,"tip":"函数依赖对R的所有可能取值成立：任两元组X相等则Y必相等。"},{"id":"dbf-63","tag":"综合考点","q":"事务的原子性是指_______。","opts":["事务一旦提交,对数据库的改变是永久的","事务中包括的所有操作要么都做,要么都不做","一个事务内部的操作及使用的数据对并发的其他事务是隔离的","事务必须是使数据库从一个一致性状态变到另一个一致性状态"],"ans":1,"tip":"官方答案：事务中包括的所有操作要么都做,要么都不做"},{"id":"dbf-64","tag":"视图限制","q":"下面关于视图的说法中，错误的是________。","opts":["可以使用视图更新数据","视图是个虚拟表","可以创建基于视图的视图","可以在视图中创建索引"],"ans":3,"tip":"视图是虚表，不能在视图上建索引；受限更新、嵌套定义都可以。"},{"id":"dbf-65","tag":"规范化目的","q":"关系数据库规范化是为解决关系数据库中_____问题而引入的。","opts":["插入、删除、更新异常和数据冗余","保证数据的安全性和完整性","减少数据操作的复杂性","提高查询速度"],"ans":0,"tip":"规范化的目标：消除插入/删除/更新异常与数据冗余。"},{"id":"dbf-66","tag":"候选码求解","q":"设有关系模式R(X, Y, Z, W)与它的函数依赖集F={XY→Z, W→X}，则R的候选码为_____。","opts":["XY","YW","XW","YZ"],"ans":1,"tip":"W不在任何依赖右部必在码中；YW⁺={Y,W}∪X(W→X)∪Z(XY→Z)=全部属性，故候选码为YW。"},{"id":"dbf-67","tag":"视图优点","q":"视图优点不包括____。","opts":["简化用户操作","提高数据查询速度","重新定制数据","合并分割数据"],"ans":1,"tip":"视图只是虚表定义，不物化数据，不能提高查询速度；简化操作/定制/分割是它的优点。"},{"id":"dbf-68","tag":"数据独立性","q":"在数据库系统阶段，关于数据独立性的描述，最准确的是_______。","opts":["有高度的物理独立性和一定程度的逻辑独立性","有物理独立性,没有逻辑独立性","独立性非常差","有逻辑独立性,没有物理独立性"],"ans":0,"tip":"DBMS提供高度的物理独立性；逻辑独立性受外模式/模式映射限制，只有一定程度。"},{"id":"dbf-69","tag":"数据库特点","q":"数据库中数据具有_________、最小的冗余度和较高的独立性等特点。","opts":["数据结构化","程序标准化","数据模块化","程序结构化"],"ans":0,"tip":"数据库系统特点：数据结构化、最小冗余、较高独立性、可共享。"},{"id":"dbf-70","tag":"自然连接","q":"一般情况下，当对关系R和S使用自然连接时，要求R和S含有一个或多个共有的________。","opts":["记录","元组","行","属性"],"ans":3,"tip":"自然连接要求R和S含有一个或多个共有的属性，按同名属性等值连接并去掉重复列；记录/元组/行是同义概念，都不是连接依据。"},{"id":"dbf-71","tag":"综合考点","q":"下列不属于常用的数据库安全控制措施的是________。","opts":["用户标识与鉴别","权限控制","事务控制","审计"],"ans":2,"tip":"官方答案：事务控制"},{"id":"dbf-72","tag":"连接运算","q":"将两个关系中具有共同属性值的元组连接到一起构成新关系的操作称为______。","opts":["连接","选择","投影","扫描"],"ans":0,"tip":"连接：按公共属性值相等的条件，把两关系的元组拼接成新关系的元组。"},{"id":"dbf-73","tag":"全主属性范式","q":"关系模式R中的属性全部是主属性，则R的最高范式必定是_____。","opts":["4NF","BCNF","2NF","3NF"],"ans":3,"tip":"全主属性模式中不存在非主属性，部分/传递依赖无从谈起，最高必达3NF。"},{"id":"dbf-74","tag":"运算代价","q":"一般来说，关系运算中花费时间可能最长的运算是____。","opts":["选择","笛卡尔积","除","投影"],"ans":1,"tip":"笛卡尔积元组数为两表之积、规模最大，实际查询要尽早配选择条件做优化。"},{"id":"dbf-75","tag":"综合考点","q":"若数据库中只包含成功事务提交的结果，则此数据库就称为处于_____状态。","opts":["不安全","一致","不一致","安全"],"ans":1,"tip":"官方答案：一致"},{"id":"dbf-76","tag":"规范化-1NF","q":"规范化理论是关系数据库进行逻辑设计的理论依据。根据这个理论，关系数据库中的关系必须满足：其每一属性都是_____。","opts":["长度可变的","不可分解的","互相关联的","互不相关的"],"ans":1,"tip":"第一范式（1NF）要求属性原子、不可再分。"},{"id":"dbf-77","tag":"综合考点","q":"保护数据库，防止未经授权的或不合法的使用造成的数据泄漏、更改破坏。这是指数据的_____。","opts":["并发控制","恢复","安全性","完整性"],"ans":2,"tip":"官方答案：安全性"},{"id":"dbf-78","tag":"集合运算","q":"有两个关系R和S，分别含有15个和10个元组，则在R∪S、R-S和R∩S中不可能出现的元组数据的情况是_______。","opts":["25,15,0","21,11,4","15,5,10","18,7,7"],"ans":3,"tip":"恒等式：R-S元组数=15-R∩S元组数。B中∩=7则R-S应为8而非7，矛盾，不可能出现。"},{"id":"dbf-79","tag":"综合考点","q":"用于数据库恢复的重要文件是_______。","opts":["备注文件","日志文件","数据库文件","索引文件"],"ans":1,"tip":"官方答案：日志文件"},{"id":"dbf-80","tag":"元组唯一性","q":"同一个关系中的任两个元组的值________。","opts":["以上都不是","必须全同","可全同","不能全同"],"ans":3,"tip":"关系是元组的集合，集合内元素互不相同——任意两元组不能完全相同。"},{"id":"dbf-81","tag":"SQL空值","q":"SQL中，下列涉及空值的操作，不正确的是_______。","opts":["WHERE AGE=NULL","WHERE AGE IS NULL","WHERE NOT AGE IS NULL","WHERE AGE IS NOT NULL"],"ans":0,"tip":"空值判断只能用 IS NULL / IS NOT NULL；AGE=NULL 恒为未知、永远不成立。"},{"id":"dbf-82","tag":"主码","q":"关系模型中，一个关系只有一个_______。","opts":["超码","候选码","主码","外码"],"ans":2,"tip":"候选码可以有多个，但主码（主键）在一个关系中只能指定一个。"},{"id":"dbf-83","tag":"候选码推演","q":"有关系模式R(U,F)，U={A,B,C,D,E}，F={A→D，E→D，D→B，BC→D，DC→A}，则R的候选键是____。","opts":["EC（CE亦可）","AD","BD","DE"],"ans":0,"tip":"C、E不在任何函数依赖的右部⇒必在候选码中；(CE)⁺可推出全部属性⇒候选键为EC（官方答案：EC；CE）。"},{"id":"dbf-84","tag":"候选码个数","q":"有关系模式R(A,B,C,D,E)，函数依赖集F={A→BC，CD→E，E→A}，则R的候选键有____个。","opts":["1个","2个","3个","4个"],"ans":2,"tip":"D不在任何依赖右部⇒必在码中；(AD)⁺、(CD)⁺、(DE)⁺均可推出全部属性⇒候选键共3个。"},{"id":"dbf-85","tag":"存储过程","q":"创建存储过程p1：输入学生姓名得到其选课数量。CREATE PROCEDURE p1(in incn varchar(20), ____ float) BEGIN SELECT COUNT(*) INTO ccount FROM sc JOIN student s ON sc.sNo=s.sNo WHERE s.sname=____; END，两处空白依次为____。","opts":["out ccount ／ incn","out ocount ／ incn","in ccount ／ sname","out ccount ／ ccount"],"ans":0,"tip":"查询结果经SELECT…INTO存入输出参数：out ccount（变量名须与INTO后一致）；姓名条件用输入参数incn比对sname。"},{"id":"dbf-86","tag":"建表约束","q":"建立学生表Student(SNo, SName, SAge, mno)，SNo为主键、mno为引用major表的外键：CREATE TABLE Student (SNo char(8) ____，SName char(20)，SAge int，mno char(6)，foreign key(mno) ____ major(mno))，两处空白依次为____。","opts":["primary key ／ references","primary key ／ foreign key","unique ／ references","not null ／ references"],"ans":0,"tip":"主键用primary key标注；外键写foreign key(mno) references major(mno)，第二个空内只填references。"},{"id":"dbf-87","tag":"触发器","q":"在course_class表建触发器：课程学时变化时统计该教师本学期总授课课时是否超300，超则拒绝。CREATE TRIGGER t1_cs BEFORE ____ FOR EACH ____ ON course_class ……，两处空白依次为____。","opts":["update ／ row","insert ／ table","update ／ table","delete ／ row"],"ans":0,"tip":"学时变化=UPDATE事件；总课时按行累计须用行级触发器FOR EACH ROW。"}];
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function show(id){["v-home","v-practice","v-browse"].forEach(function(v){document.getElementById(v).classList.toggle("hidden",v!==id)})}
+document.getElementById("b-practice").onclick=startPractice;
+document.getElementById("b-browse").onclick=function(){renderBrowse("");show("v-browse")};
+document.getElementById("b-exit").onclick=function(){show("v-home")};
+document.getElementById("bq").oninput=function(){renderBrowse(this.value)};
+
+/* ---------- 练习模式 ---------- */
+var run=null;
+function startPractice(){
+  run={order:shuffle(BANK.map(function(_,i){return i})),k:0,right:0,wrong:[]};
+  renderQ();show("v-practice");
+}
+document.getElementById("p-exit").onclick=function(){show("v-home")};
+function renderQ(){
+  var q=BANK[run.order[run.k]];
+  document.getElementById("p-prog").innerHTML="第 "+(run.k+1)+" / 87 题 · 答对 <b>"+run.right+"</b>";
+  var letters=["A","B","C","D"];
+  var idxs=shuffle(q.opts.map(function(_,i){return i}));
+  var h='<span class="tag">'+esc(q.tag)+'</span><div class="q">'+esc(q.q)+'</div>';
+  idxs.forEach(function(i){
+    h+='<button class="opt" data-i="'+i+'"><span class="L">'+letters[i]+'</span>'+esc(q.opts[i])+'</button>';
+  });
+  h+='<div id="p-fb"></div>';
+  document.getElementById("p-body").innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(btn){
+    btn.onclick=function(){
+      var pick=+btn.getAttribute("data-i");
+      Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.disabled=true});
+      document.querySelectorAll('.opt[data-i="'+q.ans+'"]')[0].classList.add("right");
+      var fb;
+      if(pick===q.ans){run.right++;fb='<div class="fb ok"><b>✓ 答对了</b><br>'+esc(q.tip)+'</div>';}
+      else{btn.classList.add("wrong");run.wrong.push(run.order[run.k]);
+        fb='<div class="fb no"><b>✗ 答错了 · 正确答案：'+letters[q.ans]+' '+esc(q.opts[q.ans])+'</b><br>'+esc(q.tip)+'</div>';}
+      document.getElementById("p-fb").innerHTML=fb+
+        '<button class="next" id="p-next">'+(run.k===86?"查看成绩":"下一题（回车）")+'</button>';
+      document.getElementById("p-next").onclick=nextQ;
+      document.getElementById("p-prog").innerHTML="第 "+(run.k+1)+" / 87 题 · 答对 <b>"+run.right+"</b>";
+    };
+  });
+}
+function nextQ(){
+  run.k++;
+  if(run.k>=87){renderResult();return}
+  renderQ();
+  window.scrollTo(0,0);
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&document.getElementById("p-next"))document.getElementById("p-next").click();
+});
+function renderResult(){
+  var sc=Math.round(run.right/87*100);
+  var h='<div class="result"><div class="sc">'+run.right+' / 87</div><div class="sub">折合 '+sc+' 分'+(run.wrong.length?" · 错 "+run.wrong.length+" 题":" · 全部正确！")+'</div>';
+  if(run.wrong.length){
+    h+='<button class="next" id="r-retry">只重练错题 '+run.wrong.length+' 道</button>';
+    h+='<div style="margin-top:18px;text-align:left">';
+    run.wrong.forEach(function(bi){
+      var q=BANK[bi];var letters=["A","B","C","D"];
+      h+='<div class="card" style="border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin:8px 0"><span class="tag">'+esc(q.tag)+'</span><div style="font-size:14px;font-weight:700;line-height:1.6">'+esc(q.q)+'</div><div class="ans">✓ '+esc(q.opts[q.ans])+'</div><div class="tip">'+esc(q.tip)+'</div></div>';
+    });
+    h+='</div>';
+  }
+  h+='<button class="next" id="r-home" style="background:#f3f4f6;color:#374151;margin-top:16px">返回首页</button></div>';
+  document.getElementById("p-body").innerHTML=h;
+  if(run.wrong.length)document.getElementById("r-retry").onclick=function(){
+    var ws=run.wrong.slice();
+    run={order:shuffle(ws),k:0,right:0,wrong:[]};
+    renderQ();
+  };
+  document.getElementById("r-home").onclick=function(){show("v-home")};
+}
+
+/* ---------- 背题速览 ---------- */
+function renderBrowse(kw){
+  kw=(kw||"").toLowerCase();
+  var letters=["A","B","C","D"];
+  var list=BANK.map(function(q,i){return{q:q,no:i+1}}).filter(function(x){
+    if(!kw)return true;
+    var hay=(x.q.tag+" "+x.q.q+" "+x.q.opts[x.q.ans]+" "+x.q.tip).toLowerCase();
+    return hay.indexOf(kw)>=0;
+  });
+  document.getElementById("b-cnt").textContent="匹配 "+list.length+" / 87 题 · 点击卡片展开";
+  document.getElementById("b-list").innerHTML=list.map(function(x){
+    var q=x.q;
+    return '<details class="card"><summary><span class="no">'+x.no+'</span><span>'+esc(q.q)+'</span></summary>'+
+      '<div class="bd"><div style="margin:10px 0 0"><span class="tag">'+esc(q.tag)+'</span></div>'+
+      q.opts.map(function(o,i){return '<div style="font-size:14px;padding:3px 0;color:'+(i===q.ans?"#0b6e4f;font-weight:700":"#374151")+'">'+letters[i]+'. '+esc(o)+'</div>'}).join("")+
+      '<div class="ans">✓ 官方答案：'+esc(q.opts[q.ans])+'</div><div class="tip">'+esc(q.tip)+'</div></div></details>';
+  }).join("");
+}
+</script></body></html>
