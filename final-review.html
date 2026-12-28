@@ -14,52 +14,52 @@
   * { box-sizing: border-box; }
   body { margin:0; padding:20px 14px 48px; background:var(--background); color:var(--foreground);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    font-size:15px; line-height:1.6; -webkit-text-size-adjust:100%; }
+    font-size:17px; line-height:1.65; -webkit-text-size-adjust:100%; }
   @media (max-width: 480px) {
-    body { padding:14px 10px 36px; font-size:14.5px; }
-    h1 { font-size:20px; }
-    .qtext { font-size:15px; }
-    .opt { font-size:14.5px; padding:9px 10px; }
+    body { padding:14px 10px 36px; font-size:16px; }
+    h1 { font-size:21px; }
+    .qtext { font-size:17.5px; }
+    .opt { font-size:16px; padding:11px 12px; }
     .btn { min-height:48px; }
     .card { padding:12px; }
     .tb { font-size:12px; }
   }
-  h1 { font-size:22px; margin:4px 0 2px; }
+  h1 { font-size:24px; margin:4px 0 2px; }
   h2 { font-size:17px; margin:0 0 10px; }
-  .sub { color:var(--dim); font-size:13.5px; margin:2px 0 14px; }
+  .sub { color:var(--dim); font-size:14.5px; margin:2px 0 14px; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin:10px 0; }
   .btn { display:block; width:100%; margin:10px 0; padding:12px 14px; border-radius:10px;
     border:1px solid var(--border); background:var(--card); color:var(--foreground);
-    font-size:15px; text-align:left; cursor:pointer; }
+    font-size:16.5px; text-align:left; cursor:pointer; }
   .btn:active { background:var(--muted); }
   .btn.primary { background:var(--foreground); color:var(--background); font-weight:600; text-align:center; border:none; }
   .btn.center { text-align:center; }
   .chips { display:flex; gap:8px; margin:12px 0; }
   .chip { flex:1; text-align:center; padding:8px 4px; border:1px solid var(--border); border-radius:10px;
-    color:var(--dim); font-size:14px; cursor:pointer; }
+    color:var(--dim); font-size:15px; cursor:pointer; }
   .chip.active { color:var(--foreground); border-color:var(--foreground); font-weight:600; }
-  .opt { display:block; width:100%; margin:8px 0; padding:10px 12px; border-radius:10px; text-align:left;
-    border:1px solid var(--border); background:var(--card); color:var(--foreground); font-size:15px; cursor:pointer; line-height:1.5; }
+  .opt { display:block; width:100%; margin:9px 0; padding:12px 14px; border-radius:10px; text-align:left;
+    border:1px solid var(--border); background:var(--card); color:var(--foreground); font-size:17px; cursor:pointer; line-height:1.55; }
   .opt.picked { border-color:var(--foreground); }
   .opt.right { border-color:var(--green); color:var(--green); }
   .opt.wrong { border-color:var(--red); color:var(--red); }
   .opt.dimmed { opacity:.55; }
   .opt:disabled { cursor:default; }
-  .tip { border-left:3px solid var(--border); padding:8px 10px; margin:12px 0; color:var(--dim); font-size:14px; white-space:pre-wrap; }
+  .tip { border-left:3px solid var(--border); padding:8px 10px; margin:12px 0; color:var(--dim); font-size:15.5px; white-space:pre-wrap; }
   .tip b { color:var(--foreground); }
-  .tag { display:inline-block; font-size:12px; color:var(--dim); border:1px solid var(--border); border-radius:6px; padding:1px 8px; margin-bottom:8px; }
-  .qtext { font-size:16px; margin:6px 0 12px; white-space:pre-wrap; }
+  .tag { display:inline-block; font-size:13px; color:var(--dim); border:1px solid var(--border); border-radius:6px; padding:1px 8px; margin-bottom:8px; }
+  .qtext { font-size:19px; margin:8px 0 14px; white-space:pre-wrap; }
   .bar { height:6px; background:var(--muted); border-radius:3px; overflow:hidden; margin:10px 0; }
   .bar i { display:block; height:100%; background:var(--green); }
-  .meta { display:flex; justify-content:space-between; color:var(--dim); font-size:13px; }
-  .back { background:none; border:none; color:var(--dim); font-size:14px; padding:0; margin:0 0 6px; cursor:pointer; }
-  .stat { color:var(--dim); font-size:13px; margin-top:14px; }
+  .meta { display:flex; justify-content:space-between; color:var(--dim); font-size:14px; }
+  .back { background:none; border:none; color:var(--dim); font-size:15px; padding:0; margin:0 0 6px; cursor:pointer; }
+  .stat { color:var(--dim); font-size:14px; margin-top:14px; }
   .ver { color:var(--dim); font-size:11px; text-align:center; margin-top:18px; opacity:.7; }
-  .review .no { color:var(--dim); font-size:13px; margin:14px 0 4px; }
+  .review .no { color:var(--dim); font-size:14px; margin:14px 0 4px; }
   .review .ans { color:var(--green); }
   .review .bad { color:var(--red); }
   .search { width:100%; border:1px solid var(--border); background:var(--card); color:var(--foreground);
-    border-radius:10px; padding:10px 12px; font-size:14.5px; margin:8px 0 4px; }
+    border-radius:10px; padding:11px 14px; font-size:16px; margin:8px 0 4px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -279,7 +279,7 @@ function finishPractice() {
   }
   (runWrong.length ? runWrong : []).forEach(function (b) {
     var no = document.createElement("div"); no.className = "no"; no.textContent = "第 " + b.num + " 题 · " + b.tag + typeLabel(b);
-    var q = document.createElement("div"); q.className = "qtext"; q.style.fontSize = "14.5px"; q.textContent = b.q;
+    var q = document.createElement("div"); q.className = "qtext"; q.style.fontSize = "16px"; q.textContent = b.q;
     var a = document.createElement("div"); a.className = "ans"; a.textContent = "✓ " + letter(b.ans) + " " + b.opts[b.ans];
     var t = document.createElement("div"); t.className = "tip"; t.textContent = b.tip;
     rv.appendChild(no); rv.appendChild(q); rv.appendChild(a); rv.appendChild(t);
@@ -299,7 +299,7 @@ function submit() {
     bumpStat(ok);
     var no = document.createElement("div"); no.className = "no";
     no.textContent = "第 " + b.num + " 题 · " + b.tag + typeLabel(b) + " ｜ 你的答案：" + (my === undefined ? "未作答" : letter(my));
-    var q = document.createElement("div"); q.className = "qtext"; q.style.fontSize = "14.5px"; q.textContent = b.q;
+    var q = document.createElement("div"); q.className = "qtext"; q.style.fontSize = "16px"; q.textContent = b.q;
     var a = document.createElement("div"); a.className = "ans"; a.textContent = "✓ " + letter(b.ans) + " " + b.opts[b.ans];
     var t = document.createElement("div"); t.className = "tip"; t.textContent = b.tip;
     if (!ok) { no.classList.add("bad"); rv.appendChild(no); rv.appendChild(q); rv.appendChild(a); rv.appendChild(t); }
@@ -334,7 +334,7 @@ function renderBrowse(kw) {
     card.appendChild(q);
     b.opts.forEach(function (o, i) {
       var d = document.createElement("div");
-      d.style.cssText = "padding:2px 0;font-size:14.5px;" + (i === b.ans ? "color:var(--green);font-weight:600" : "color:var(--foreground)");
+      d.style.cssText = "padding:3px 0;font-size:16px;" + (i === b.ans ? "color:var(--green);font-weight:600" : "color:var(--foreground)");
       d.textContent = letter(i) + " " + o;
       card.appendChild(d);
     });
