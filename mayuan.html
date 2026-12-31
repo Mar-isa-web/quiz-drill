@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>马原刷题模拟器</title>
+<meta name="description" content="科目刷题：Servlet 考点 + 计组期末真题单选；全真计时模拟、错题歼灭、背题速览、战况统计">
+<style>
+  :root { color-scheme: dark; }
+  :root {
+    --background:#15171b; --foreground:#e8eaee;
+    --card:#1e2126; --card-foreground:#e8eaee;
+    --muted:#2a2e35; --muted-foreground:#a2aab6; --border:#343941;
+    --primary:#e8eaee; --primary-foreground:#15171b;
+    --green:#3ecf8e; --red:#f87171;
+  }
+  
+  * { box-sizing: border-box; }
+  body {
+    margin:0; padding:20px 16px 40px;
+    background:var(--background); color:var(--foreground);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px; line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  @media (max-width: 480px) {
+    body { padding: 20px 10px calc(env(safe-area-inset-bottom, 0px) + 28px); }
+  }
+  h1,h2,h3 { line-height:1.3; margin:0; }
+  .card { background:var(--card); color:var(--card-foreground); border:1px solid var(--border); border-radius:12px; }
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:32px; padding:4px 14px; border-radius:8px;
+    border:1px solid var(--border); background:var(--card); color:var(--foreground);
+    font:inherit; cursor:pointer; text-decoration:none;
+  }
+  .btn:hover { border-color:var(--muted-foreground); }
+  .btn-primary { background:var(--primary); color:var(--primary-foreground); border-color:transparent; }
+  .btn-primary:hover { opacity:.9; border-color:transparent; }
+  .btn-ghost { background:transparent; border-color:transparent; }
+  .btn-ghost:hover { border-color:var(--border); }
+  .progress { display:flex; height:8px; border-radius:999px; background:var(--muted); overflow:hidden; }
+  .progress-bar { height:100%; background:var(--primary); border-radius:999px; transition:width .15s linear; }
+  .viz-badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; background:var(--muted); color:var(--foreground); }
+  .viz-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .text-small { font-size:12px; }
+  .tabular-nums { font-variant-numeric:tabular-nums; }
+  [data-lucide] { display:inline-block; width:16px; height:16px; font-style:normal; line-height:1; overflow:hidden; }
+  [data-lucide="timer"]::before { content:"\23F1\FE0F"; }
+  [data-lucide="alarm-clock"]::before { content:"\23F0\FE0F"; }
+</style>
+<script>
+  window.zcode = (function () {
+    var KEY = 'sq-quiz-state-v1';
+    function load() {
+      try { return JSON.parse(localStorage.getItem(KEY) || 'null'); }
+      catch (e) { return null; }
+    }
+    return {
+      get widgetState() { return load(); },
+      setWidgetState: function (p) {
+        try { localStorage.setItem(KEY, JSON.stringify(p || null)); } catch (e) {}
+        return Promise.resolve(true);
+      }
+    };
+  })();
+</script>
+<meta name="theme-color" content="#1f2937">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="小测模拟">
+</head>
+<body>
+<div id="servlet-quiz-app">
+
+  <style>
+    #servlet-quiz-app { max-width: 720px; margin: 0 auto; }
+    #servlet-quiz-app [hidden] { display: none !important; }
+    #servlet-quiz-app .sq-title { font-weight: 500; margin-bottom: 4px; }
+    #servlet-quiz-app .sq-subtitle { color: var(--muted-foreground); }
+    #servlet-quiz-app .sq-options { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 20px; }
+    /* 答题页纵向弹性布局：题卡在上，选项推到屏幕中下部 */
+    #servlet-quiz-app #sq-quiz { display: flex; flex-direction: column; min-height: 76vh; min-height: calc(100dvh - 130px); }
+    #servlet-quiz-app .sq-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    #servlet-quiz-app .sq-topbar-title { font-weight: 500; }
+    #servlet-quiz-app .sq-timeline { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    #servlet-quiz-app .sq-qhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    #servlet-quiz-app .sq-optcard {
+      display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left;
+      border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--foreground);
+      padding: 12px 14px; font: inherit; cursor: pointer; min-height: 48px; line-height: 1.45; white-space: normal;
+    }
+    #servlet-quiz-app .sq-optcard:hover { border-color: var(--muted-foreground); }
+    #servlet-quiz-app .sq-optcard:disabled { cursor: default; }
+    #servlet-quiz-app .sq-optcard:disabled:not(.is-correct):not(.is-wrong) { opacity: .55; }
+    #servlet-quiz-app .sq-optcard.is-correct { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+    #servlet-quiz-app .sq-optcard.is-wrong { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+    #servlet-quiz-app .opt-key { flex: none; width: 26px; height: 26px; margin-top: 1px; border-radius: 999px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted-foreground); }
+    #servlet-quiz-app .opt-text { flex: 1; }
+    #servlet-quiz-app .sq-optcard.is-correct .opt-key { border-color: var(--green); color: var(--green); }
+    #servlet-quiz-app .sq-optcard.is-wrong .opt-key { border-color: var(--red); color: var(--red); }
+    /* 选项状态色由 .sq-optcard 规则提供 */
+    #servlet-quiz-app .sq-timer-num { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    #servlet-quiz-app .sq-timer-num.low { color: var(--red); }
+    #servlet-quiz-app .sq-feedback { margin-top: 12px; border-radius: 8px; padding: 10px 12px; }
+    #servlet-quiz-app .sq-feedback.ok { background: color-mix(in srgb, var(--green) 12%, transparent); }
+    #servlet-quiz-app .sq-feedback.bad { background: color-mix(in srgb, var(--red) 10%, transparent); }
+    #servlet-quiz-app .sq-wrong-item { padding: 10px 0; border-top: 1px solid var(--border); }
+    #servlet-quiz-app .sq-wrong-item:first-of-type { border-top: none; }
+    #servlet-quiz-app .sq-score-big { font-size: 40px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    /* 首页 hero */
+    #servlet-quiz-app .sq-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 14px 0 6px; }
+    #servlet-quiz-app .sq-appicon { width: 56px; height: 56px; border-radius: 16px; background: var(--primary); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    #servlet-quiz-app .sq-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    #servlet-quiz-app .sq-chip { padding: 3px 12px; border-radius: 999px; font-size: 12px; background: var(--muted); color: var(--muted-foreground); }
+    /* 选项圆标（字母 A–D） */
+    /* 答题反馈 */
+    #servlet-quiz-app .sq-feedback { display: flex; gap: 10px; align-items: flex-start; }
+    #servlet-quiz-app .sq-fb-ico { flex: none; font-weight: 500; }
+    #servlet-quiz-app .sq-feedback.ok .sq-fb-ico { color: var(--green); }
+    #servlet-quiz-app .sq-feedback.bad .sq-fb-ico { color: var(--red); }
+    /* 结算页 */
+    #servlet-quiz-app .sq-result-hero { text-align: center; padding: 4px 0 2px; }
+    #servlet-quiz-app .sq-score-total { font-size: 18px; color: var(--muted-foreground); }
+    #servlet-quiz-app .sq-acc { display: inline-block; margin-top: 8px; padding: 3px 14px; border-radius: 999px; font-size: 12px; }
+    #servlet-quiz-app .sq-acc.good { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+    #servlet-quiz-app .sq-acc.mid { background: var(--muted); color: var(--muted-foreground); }
+    #servlet-quiz-app .sq-acc.bad { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+    #servlet-quiz-app .sq-ok-ico { color: var(--green); }
+    #servlet-quiz-app .sq-bad-ico { color: var(--red); }
+    #servlet-quiz-app #sq-question { font-size: 16px; }
+    /* ===== 触屏与窄屏适配 ===== */
+    #servlet-quiz-app .btn { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
+    #servlet-quiz-app .sq-cardpad { --sq-pad-x: 20px; --sq-pad-y: 20px; padding: var(--sq-pad-y) var(--sq-pad-x); }
+    @media (pointer: coarse) {
+      #servlet-quiz-app .btn { min-height: 44px; }
+      #servlet-quiz-app .sq-optcard { min-height: 52px; }
+      #servlet-quiz-app .sq-timer-num { font-size: 22px; }
+      #servlet-quiz-app .sq-kbd-hint { display: none; }
+    }
+    @media (max-width: 480px) {
+      #servlet-quiz-app .sq-cardpad { --sq-pad-x: 14px; --sq-pad-y: 16px; }
+      #servlet-quiz-app #sq-question { font-size: 16px; }
+      #servlet-quiz-app .sq-result-actions .btn { flex: 1 1 100%; }
+    }
+    #servlet-quiz-app .sq-exit { min-height: 34px; padding: 2px 10px; font-size: 12px; }
+    /* 工具行 / 统计 / 背题速览 */
+    #servlet-quiz-app .sq-tools { display: flex; gap: 8px; margin-top: 10px; }
+    #servlet-quiz-app .sq-tools .btn { flex: 1 1 0; }
+    #servlet-quiz-app .sq-search { width: 100%; padding: 9px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--foreground); font: inherit; }
+    #servlet-quiz-app .sq-rev-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+    #servlet-quiz-app .sq-rev-item { border: 1px solid var(--border); border-radius: 10px; margin-top: 8px; overflow: hidden; }
+    #servlet-quiz-app .sq-rev-item summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; padding: 10px 12px; list-style: none; }
+    #servlet-quiz-app .sq-rev-item summary::-webkit-details-marker { display: none; }
+    #servlet-quiz-app .sq-rev-chev { flex: none; color: var(--muted-foreground); font-size: 11px; transition: transform .15s; }
+    #servlet-quiz-app .sq-rev-item[open] .sq-rev-chev { transform: rotate(90deg); }
+    #servlet-quiz-app .sq-rev-num { flex: none; min-width: 2.2em; font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+    #servlet-quiz-app .sq-rev-q { flex: 1; }
+    #servlet-quiz-app .sq-rev-body { padding: 10px 12px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--green) 7%, transparent); }
+    #servlet-quiz-app .sq-stat-top { display: flex; gap: 10px; margin-top: 12px; }
+    #servlet-quiz-app .sq-stat-cell { flex: 1; text-align: center; padding: 12px 8px; border-radius: 10px; background: var(--muted); }
+    #servlet-quiz-app .sq-stat-val { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    #servlet-quiz-app .sq-stat-row { width: 100%; justify-content: flex-start; gap: 10px; margin-top: 8px; }
+    #servlet-quiz-app .sq-stat-rank { flex: none; min-width: 1.6em; font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+    #servlet-quiz-app .sq-stat-name { flex: none; min-width: 5.5em; text-align: left; }
+    #servlet-quiz-app .sq-stat-bar { flex: 1 1 0; }
+    #servlet-quiz-app .sq-bar-weak .progress-bar { background: var(--red); }
+    #servlet-quiz-app .sq-bar-ok .progress-bar { background: var(--green); }
+    #servlet-quiz-app .sq-subjects { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    #servlet-quiz-app .sq-subjects .btn { flex:1 1 220px; min-width:0; }
+    #servlet-quiz-app .sq-subjects .btn { min-height:46px; flex-direction:column; gap:2px; padding:6px 8px; align-items:center; text-align:center; }
+    #servlet-quiz-app .sq-subjects .btn.active { border-color:var(--primary); box-shadow: inset 0 0 0 1px var(--primary); font-weight:600; }
+    #servlet-quiz-app .sq-modules-wrap { flex-wrap:wrap; margin-top:8px; }
+    #servlet-quiz-app .sq-modules-wrap .btn { flex:1 1 150px; min-height:46px; flex-direction:column; gap:2px; padding:6px 8px; }
+    #servlet-quiz-app .sq-sub-name-sub { font-size:11px; font-weight:400; color:var(--muted-foreground); line-height:1.35; word-break:break-word; }
+    #servlet-quiz-app .sq-home-list { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+    #servlet-quiz-app .sq-home-list .btn { min-height:74px; }
+    #servlet-quiz-app #sq-home { display:flex; flex-direction:column; min-height:calc(100vh - 28px); }
+    #servlet-quiz-app .sq-home-foot { margin-top:auto; padding-top:16px; text-align:center; }
+    #servlet-quiz-app .sq-home-list .btn { flex:none; width:100%; min-height:66px; flex-direction:row; align-items:center; justify-content:space-between; text-align:left; gap:10px; padding:12px 14px; }
+    #servlet-quiz-app .sq-home-list .btn.active { border-color:var(--border); box-shadow:none; }
+    #servlet-quiz-app .sq-home-main { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    #servlet-quiz-app .sq-home-name { font-size:15px; font-weight:600; }
+    #servlet-quiz-app .sq-home-side { display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex:none; }
+    #servlet-quiz-app .sq-home-chev { color:var(--muted-foreground); font-size:18px; line-height:1; }
+    #servlet-quiz-app .sq-backbar { margin-bottom:8px; display:flex; }
+    #servlet-quiz-app .sq-btn-back { min-height:34px; padding:4px 12px; font-size:13px; }
+    #servlet-quiz-app .sq-start-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+    #servlet-quiz-app .sq-start-btns .btn { width: 100%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-height: 58px; padding: 9px 16px; }
+    #servlet-quiz-app .sq-btn-sub { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
+    #servlet-quiz-app .btn-primary .sq-btn-sub { color: var(--primary-foreground); opacity: .75; }
+    @media (prefers-reduced-motion: reduce) {
+      #servlet-quiz-app * { transition: none !important; animation: none !important; }
+    }
+  </style>
+
+  <!-- 科目选择（第一界面） -->
+  <div class="sq-screen card sq-cardpad" id="sq-home">
+    <div class="sq-hero">
+      <div class="sq-appicon" aria-hidden="true">✓</div>
+      <div class="sq-title"><h2 style="margin:0;">刷题模拟器</h2></div>
+    </div>
+    <div class="sq-subjects sq-home-list" id="sq-subjects"></div>
+    <div class="sq-subtitle sq-home-foot" id="sq-home-foot">刷起来 ·</div>
+  </div>
+
+  <!-- 开始页（第二界面：科目内） -->
+  <div class="sq-screen card sq-cardpad" id="sq-start">
+    <div class="sq-backbar"><button type="button" class="btn btn-ghost sq-btn-back" id="sq-btn-back" hidden>‹ 返回科目</button></div>
+    <div class="sq-hero">
+      <div class="sq-appicon" aria-hidden="true">✓</div>
+      <div class="sq-title"><h2 style="margin:0;" id="sq-h2">刷题模拟</h2></div>
+    </div>
+    <div class="sq-subjects sq-modules-wrap" id="sq-modules" hidden></div>
+    <div class="sq-start-btns">
+      <button type="button" class="btn btn-primary" id="sq-btn-exam"><span id="sq-exam-main">全真模拟 · 33 题 / 8 分钟</span><span class="sq-btn-sub" id="sq-exam-sub">到时强制收卷，还原真实考场压力</span></button>
+      <button type="button" class="btn" id="sq-btn-quick"><span id="sq-quick-main">单题计时快刷 · 15 题 × 15 秒</span><span class="sq-btn-sub" id="sq-quick-sub">碎片时间来一轮，保持手感</span></button>
+      <button type="button" class="btn" id="sq-btn-practice"><span id="sq-practice-main">练习模式 · 核心 33 题</span><span class="sq-btn-sub" id="sq-practice-sub">不限时，答完立即看解析与记忆点</span></button>
+      <button type="button" class="btn" id="sq-btn-variant"><span id="sq-variant-main">变式专练 · 61 题全覆盖</span><span class="sq-btn-sub" id="sq-variant-sub">每个考点的子知识点全部兜底</span></button>
+      <button type="button" class="btn" id="sq-btn-wrong" hidden></button>
+    </div>
+    <div class="sq-tools">
+      <button type="button" class="btn btn-ghost" id="sq-btn-review">背题速览</button>
+      <button type="button" class="btn btn-ghost" id="sq-btn-stats">战况统计</button>
+    </div>
+  </div>
+
+  <!-- 答题页 -->
+  <div class="sq-screen" id="sq-quiz" hidden>
+    <div class="sq-topbar">
+      <button type="button" class="btn btn-ghost sq-exit" id="sq-btn-exit" aria-label="退出本局返回首页">‹ 退出</button>
+      <span class="sq-topbar-title">小测模拟</span>
+      <span class="text-small sq-subtitle">答对 <span id="sq-live-score" class="tabular-nums">0</span></span>
+    </div>
+
+    <div id="sq-total-wrap" class="sq-timeline" style="display:none;">
+      <div class="progress" style="flex:1;" role="progressbar" aria-label="总剩余时间" aria-valuemin="0" aria-valuemax="480" aria-valuenow="480" id="sq-total-role">
+        <div class="progress-bar" id="sq-total-bar" style="width:100%;"></div>
+      </div>
+      <span class="sq-timer-num tabular-nums" id="sq-total-num">8:00</span>
+    </div>
+    <div id="sq-timer-wrap" class="sq-timeline" style="display:none;">
+      <div class="progress" style="flex:1;" role="progressbar" aria-label="剩余时间" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" id="sq-timer-role">
+        <div class="progress-bar" id="sq-timer-bar" style="width:100%;"></div>
+      </div>
+      <span class="sq-timer-num tabular-nums" id="sq-timer-num">15</span>
+    </div>
+
+    <div class="card sq-cardpad">
+      <div class="sq-qhead">
+        <span class="text-small sq-subtitle tabular-nums" id="sq-progress">第 1/33 题</span>
+        <span class="viz-badge" id="sq-tag">单选题</span>
+      </div>
+      <div id="sq-question" aria-live="polite" style="font-weight:500;"></div>
+    </div>
+
+    <div class="sq-options" id="sq-options" role="group" aria-label="选项"></div>
+    <div id="sq-feedback-wrap" aria-live="polite"></div>
+    <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+      <button type="button" class="btn btn-primary" id="sq-btn-next" hidden>下一题（回车）</button>
+    </div>
+  </div>
+
+  <!-- 结果页 -->
+  <div class="sq-screen" id="sq-result" hidden>
+    <div class="card sq-cardpad">
+      <div class="sq-result-hero">
+        <div class="sq-subtitle text-small">本场成绩 · 答对题数</div>
+        <div class="sq-score-big"><span id="sq-score">0</span><span class="sq-score-total"> / <span id="sq-total">33</span></span></div>
+        <span class="sq-acc mid" id="sq-acc">--</span>
+      </div>
+      <div class="sq-chips" id="sq-result-chips" style="margin-top:10px;"></div>
+      <div class="viz-row sq-result-actions" style="margin-top:14px; gap:8px;">
+        <button type="button" class="btn btn-primary" id="sq-btn-again">再刷一遍（乱序）</button>
+        <button type="button" class="btn" id="sq-btn-wrong2" hidden>只刷错题</button>
+        <button type="button" class="btn btn-ghost" id="sq-btn-home">返回首页</button>
+      </div>
+    </div>
+    <div class="card sq-cardpad" id="sq-wrong-card" style="margin-top:12px;" hidden>
+      <h3 style="margin:0 0 4px;">错题本（<span id="sq-wrong-count">0</span> 题）</h3>
+      <div class="text-small sq-subtitle" style="margin-bottom:8px;">睡前把这里过一遍，明天考前再看一眼。</div>
+      <div id="sq-wrong-list"></div>
+    </div>
+  </div>
+
+  <!-- 战况统计 -->
+  <div class="sq-screen card sq-cardpad" id="sq-stats" hidden>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <h2 style="margin:0;">战况统计</h2>
+      <button type="button" class="btn btn-ghost sq-exit" id="sq-stats-back">‹ 返回</button>
+    </div>
+    <div id="sq-stats-body" style="margin-top:8px;"></div>
+  </div>
+
+  <!-- 背题速览 -->
+  <div class="sq-screen card sq-cardpad" id="sq-review" hidden>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <h2 style="margin:0;">背题速览</h2>
+      <button type="button" class="btn btn-ghost sq-exit" id="sq-review-back">‹ 返回</button>
+    </div>
+    <input type="search" class="sq-search" id="sq-review-search" style="margin-top:10px;" placeholder="搜题干、知识点、答案关键词…" aria-label="搜索题目">
+    <div class="sq-tools" style="margin-top:8px;">
+      <button type="button" class="btn btn-ghost" id="sq-review-expand">全部展开</button>
+      <button type="button" class="btn btn-ghost" id="sq-review-collapse">全部收起</button>
+    </div>
+    <div id="sq-review-list" style="margin-top:6px;"></div>
+  </div>
+
+  <script>
+  (function () {
+    var root = document.getElementById('servlet-quiz-app');
+    if (!root) return;
+
+    var LIMIT = 15; // 每题秒数（开始一局时按科目刷新）
+
+
+
+
+
+
+
+
+    var ALLQ = {};
+
+
+
+
+
+
+
+
+
+
+    // ===== 马原·导论章节测验（17题，2026-11-07 抓取自学习通 workId=56508411，满分题库）=====
+    var MY_DL = [
+      { id: 701, sec: '导论', tag: '著作考点', q: "马克思和恩格斯首次系统阐述历史唯物主义基本观点的著作是( )", opts: ["《德意志意识形态》", "《神圣家族》", "《哲学的贫困》", "《共产党宣言》"], ans: 0, tip: "《德意志意识形态》（1845—1846）首次系统阐述历史唯物主义基本观点；《共产党宣言》（1848）标志着马克思主义公开问世，注意区分这两部著作的标志性地位。" },
+      { id: 702, sec: '导论', tag: '著作考点', q: "恩格斯称自己一生所做的事就是“拉第二小提琴”。恩格斯全面阐述马克思主义理论体系的著作是( )", opts: ["《共产党宣言》", "《家庭、私有制和国家的起源》", "《反杜林论》", "《自然辩证法》"], ans: 2, tip: "《反杜林论》（1878）全面阐述马克思主义的三个组成部分，被称为“马克思主义的百科全书”；《自然辩证法》侧重自然观与科学哲学领域。" },
+      { id: 703, sec: '导论', tag: '共产主义者同盟', q: "马克思恩格斯领导创建的世界上第一个无产阶级政党是( )", opts: ["国际工人协会", "正义者联盟", "共产主义者同盟", "社会主义工人国际"], ans: 2, tip: "1847年改组成立的共产主义者同盟是世界上第一个无产阶级政党，《共产党宣言》就是为它起草的纲领；国际工人协会（第一国际，1864）是国际联合组织而非政党。" },
+      { id: 704, sec: '导论', tag: '创立条件', q: "马克思、恩格斯放弃了舒适安逸的生活，毅然选择了充满荆棘坎坷的革命道路，创立了科学社会主义。他们之所以能够创立科学社会主义，主要是因为( )", opts: ["德国是当时最为发达的资本主义国家", "他们对时代有着超越常人的认知能力", "社会历史条件和个人努力的相互作用", "他们拥有优良的家教和优秀的教育经历"], ans: 2, tip: "伟大人物及其理论是时代的产物：资本主义矛盾充分暴露提供了社会历史条件，加之个人的革命实践和理论努力，二者相互作用。A不符合史实，B、D属天才论/英雄史观。" },
+      { id: 705, sec: '导论', tag: '狭义与广义', q: "马克思主义从狭义上说是指( )", opts: ["无产阶级争取自身解放和整个人类解放的学说体系", "关于无产阶级斗争的性质、目的和解放条件的学说", "马克思和恩格斯创立的基本理论、基本观点和学说的体系", "关于资本主义转化为社会主义以及社会主义和共产主义发展的普遍规律的学说"], ans: 2, tip: "狭义=马克思恩格斯创立的基本理论、基本观点和学说的体系；广义=还包括继承者对它的发展。三个口径（狭义/广义/党的指导思想）常互换出题。" },
+      { id: 706, sec: '导论', tag: '狭义与广义', q: "马克思主义从广义上说是指( )", opts: ["无产阶级争取自身解放和整个人类解放的学说体系", "关于无产阶级斗争的性质、目的和解放条件的学说", "马克思和恩格斯创立的基本理论、基本观点和学说的体系", "不仅指马克思和恩格斯创立的基本理论、基本观点和学说的体系，也包括继承者对它的发展"], ans: 3, tip: "广义马克思主义=马恩创立的体系+继承者对它的发展（如列宁主义、中国化马克思主义）。与狭义相比只多一个“继承者的发展”。" },
+      { id: 707, sec: '导论', tag: '狭义与广义', q: "作为中国共产党和社会主义事业指导思想的马克思主义是指( )", opts: ["不仅指马克思恩格斯创立的基本理论、基本观点和学说的体系，也包括继承者对它的发展", "无产阶级争取自身解放和整个人类解放的学说体系", "关于无产阶级斗争的性质、目的和解放条件的学说", "列宁创立的基本理论、基本观点和学说的体系"], ans: 0, tip: "作为党和国家指导思想的马克思主义取广义口径：既包括马恩创立的基本理论，也包括列宁主义以及中国化的马克思主义（毛泽东思想、中国特色社会主义理论体系）。" },
+      { id: 708, sec: '导论', tag: '三大工人运动', q: "在19世纪三大工人运动中，集中反映工人阶级政治要求的是( )", opts: ["法国里昂工人起义", "英国宪章运动", "芝加哥工人起义", "德国西里西亚纺织工人起义"], ans: 1, tip: "三大工人运动=法国里昂工人起义、英国宪章运动、德国西里西亚纺织工人起义。宪章运动提出争取普选权等政治要求，政治性最突出；芝加哥工人起义（1886）不在三大之列。" },
+      { id: 709, sec: '导论', tag: '产生根源', q: "马克思主义产生的经济根源是( )", opts: ["资本主义经济危机", "资本主义生产和人口相对过剩", "资本主义社会生产力和生产关系的矛盾运动", "资产阶级和无产阶级的阶级斗争"], ans: 2, tip: "经济根源是资本主义生产社会化与生产资料私人占有的矛盾，即生产力与生产关系的矛盾运动；A、B是其表现形式，D是阶级基础的体现，注意对应关系。" },
+      { id: 710, sec: '导论', tag: '产生根源', q: "马克思主义产生的阶级基础和实践基础是( )", opts: ["资本主义的剥削和压迫", "无产阶级作为一支独立的政治力量登上了历史舞台", "工人罢工和起义", "工会的产生和斗争"], ans: 1, tip: "19世纪三四十年代三大工人运动标志着无产阶级作为独立政治力量登上历史舞台，这是马克思主义产生的阶级基础和实践基础；C、D只是斗争的具体形式。" },
+      { id: 711, sec: '导论', tag: '思想渊源', q: "马克思、恩格斯进一步发展和完善了的英国古典经济学理论是( )", opts: ["辩证法", "历史观", "劳动价值论", "剩余价值论"], ans: 2, tip: "英国古典政治经济学（斯密、李嘉图）提出了劳动价值论，马恩批判继承并发展；剩余价值论是马恩的独创性贡献（两大发现之一），不能与古典成果混选。" },
+      { id: 712, sec: '导论', tag: '生命力根源', q: "马克思主义生命力的根源在于( )", opts: ["以实践为基础的科学性与革命性的统一", "与时俱进", "科学性与阶级性的统一", "实事求是"], ans: 0, tip: "马克思主义经久不衰、富有生命力的根源在于以实践为基础的科学性与革命性的统一；与时俱进是理论品质，不要混淆“根源”与“品质”。" },
+      { id: 713, sec: '导论', tag: '世界观方法论', q: "无产阶级的科学世界观和方法论是( )", opts: ["辩证唯物主义", "历史唯物主义", "唯物主义", "辩证唯物主义和历史唯物主义"], ans: 3, tip: "辩证唯物主义与历史唯物主义是无产阶级的科学世界观和方法论，也是马克思主义理论体系的哲学基础，二者缺一不可，单选其中一个都不完整。" },
+      { id: 714, sec: '导论', tag: '本质属性', q: "马克思主义理论最根本的本质属性是( )", opts: ["科学性", "革命性", "实践性", "与时俱进"], ans: 2, tip: "实践性是马克思主义最根本的本质属性，也是区别于其他理论的显著特征；科学性、革命性以实践为基础相互统一。" },
+      { id: 715, sec: '导论', tag: '理论品质', q: "马克思主义最重要的理论品质是( )", opts: ["革命性", "科学性", "博大精深", "与时俱进"], ans: 3, tip: "坚持一切从实际出发、理论联系实际、在实践中检验和发展真理，与时俱进是马克思主义最重要的理论品质。" },
+      { id: 716, sec: '导论', tag: '社会理想', q: "马克思主义最崇高的社会理想是( )", opts: ["实现共产主义", "消灭特权、消灭阶级、消灭国家", "实现个人的绝对自由", "实现普遍人权"], ans: 0, tip: "最崇高的社会理想：实现物质财富极大丰富、人民精神境界极大提高、每个人自由而全面发展的共产主义社会。" },
+      { id: 717, sec: '导论', tag: '根本方法', q: "学习马克思主义基本原理的根本方法是( )", opts: ["认真阅读马克思主义的经典著作", "了解马克思主义发展史", "理论联系实际", "解放思想"], ans: 2, tip: "理论联系实际是学习马克思主义的根本方法（学风问题）；读经典、了解发展史是重要途径，但都不是“根本方法”。" }
+    ];
+
+    // ===== 马原·第一章章节测验（33题，2026-11-07 抓取自学习通 workId=58078951，满分题库）=====
+    var MY_CH1 = [
+      { id: 721, sec: '第一章', tag: '三大规律', q: "在唯物辩证法的科学体系中，否定之否定规律揭示了( )", opts: ["事物发展的顺序和形式", "事物发展的动力和源泉", "事物发展的趋势和道路", "事物发展的状态和形式"], ans: 2, tip: "三大规律分工：对立统一规律→动力和源泉；量变质变规律→状态和形式；否定之否定规律→趋势和道路（前进性与曲折性的统一）。" },
+      { id: 722, sec: '第一章', tag: '三大规律', q: "对立统一规律揭示了( )", opts: ["事物发展的状态和形式", "事物发展的方向和道路", "事物发展的两种趋向", "事物发展的动力和源泉"], ans: 3, tip: "对立统一规律是唯物辩证法的实质和核心，揭示了事物发展的动力和源泉（内部矛盾）。" },
+      { id: 723, sec: '第一章', tag: '量变质变', q: "有一则箴言:“在溪水和岩石的斗争中，胜利的总是溪水，不是因为力量，而是因为坚持。”“坚持就是胜利”的哲理在于( )", opts: ["有其因必有其果", "肯定中包含着否定的因素", "量变必然引起质变", "必然性通过偶然性开辟道路"], ans: 2, tip: "水滴石穿：坚持是量的积累，积累到一定程度必然引起质变（胜利）。抓关键词“坚持”→量变。" },
+      { id: 724, sec: '第一章', tag: '矛盾普遍性特殊性', q: "中国古代哲学家公孙龙“白马非马”之说的错误在于割裂了( )", opts: ["内因和外因的关系", "矛盾的普遍性和特殊性的关系", "矛盾统一性和斗争性的关系", "矛盾主要方面和次要方面的关系"], ans: 1, tip: "白马（个性/特殊性）非马（共性/普遍性）：夸大个性、否认共性，割裂了矛盾普遍性与特殊性的辩证关系。" },
+      { id: 725, sec: '第一章', tag: '决定论', q: "有的哲学家认为，因果联系是由于人们多次看到两组现象前后相随而形成的心理习惯。这种观点属于( )", opts: ["唯心主义非决定论", "形而上学的机械决定论", "唯物主义决定论", "相对主义诡辩论"], ans: 0, tip: "休谟把因果联系归结为心理习惯，否认因果联系的客观必然性——既是唯心主义，又否认决定作用，属唯心主义非决定论。" },
+      { id: 726, sec: '第一章', tag: '时空观', q: "时间空间是( )", opts: ["人们经验规定的东西", "独立于物质的客观存在", "物质存在的基本形式", "人类感性的直观形式"], ans: 2, tip: "时间和空间是物质运动的存在形式（物质存在的基本形式）；A、D是康德式主观论，B是牛顿式脱离物质的绝对时空观。" },
+      { id: 727, sec: '第一章', tag: '历史与逻辑', q: "“历史是逻辑的基础，逻辑是历史的修正”，这一观点是( )", opts: ["历史与逻辑相统一的观点", "割裂历史与逻辑统一的观点", "主观唯心主义的观点", "片面强调逻辑重要性的观点"], ans: 0, tip: "逻辑分析以历史为基础，又舍弃历史的偶然细节而对历史进行“修正”，这正是历史与逻辑相统一的辩证思维方法。" },
+      { id: 728, sec: '第一章', tag: '可能性', q: "在现实中还没有充分的根据，也不具备一定的条件，在目前不能实现的，属于( )", opts: ["现实的可能性", "不可能性", "微小的可能性", "抽象的可能性"], ans: 3, tip: "抽象的可能性：现实中缺乏充分根据、当前条件不具备而暂时不能实现，但并非永远不可能；不可能性则是任何条件下都没有根据（如石头变小鸡）。" },
+      { id: 729, sec: '第一章', tag: '总特征', q: "唯物辩证法的总特征是( )", opts: ["对立统一的观点", "量变和质变的观点", "辩证否定的观点", "联系和发展的观点"], ans: 3, tip: "联系和发展是唯物辩证法的总特征；对立统一、量变质变、辩证否定（三大规律与环节）都从不同侧面揭示这两大特征。" },
+      { id: 730, sec: '第一章', tag: '新旧事物', q: "区分新旧事物的标志在于看它们( )", opts: ["是不是得到大多数人的承认", "是不是有新形式和新特点", "是不是符合事物发展规律、具有强大的生命力", "是不是在新的历史条件下出现的"], ans: 2, tip: "区分新旧事物的根本标志：是否符合事物发展的必然规律、是否具有强大生命力和远大前途；与出现时间先后、形式新奇、人心向背均无关。" },
+      { id: 731, sec: '第一章', tag: '物质唯一特性', q: "物质的唯一特性是( )", opts: ["客观实在性", "不可知性", "永恒性", "可知性"], ans: 0, tip: "列宁：物质的唯一特性是客观实在性——它与意识相对而言，是从万事万物中抽象出的最高共性。" },
+      { id: 732, sec: '第一章', tag: '绝对时空观', q: "形而上学唯物主义“绝对时间”和“绝对空间”错误在于( )", opts: ["承认时间和空间的可变性", "否认时间和空间的无限性", "否认时间和空间同运动着的物质相联系", "否认时间和空间的客观性"], ans: 2, tip: "牛顿式的“绝对时空”把时空与物质运动割裂开来，错误在于否认时空同运动着的物质的联系；它恰恰是承认时空客观性、无限性和不变性的。" },
+      { id: 733, sec: '第一章', tag: '度', q: "在实际工作中，要注意掌握分寸，防止“过”或“不及”，这在哲学上属于( )", opts: ["认识事物的量", "抓事物的主要矛盾", "把握事物的度", "确定事物的质"], ans: 2, tip: "“过”或“不及”都会改变事物的质——掌握分寸即把握事物的度：保持事物质的稳定性的量的界限。" },
+      { id: 734, sec: '第一章', tag: '意识·创造性', q: "“其实胸中之竹并不是眼中之竹也，因而磨墨展纸，落笔倏作变相，手中之竹又不是胸中之竹也。”郑板桥的这句话蕴含的道理是( )", opts: ["意识活动具有生动形象性", "意识活动具有创造性", "意识活动具有主观随意性", "意识活动具有客观实在性"], ans: 1, tip: "眼中之竹→胸中之竹→手中之竹，每次转换都经过主体的加工改造，体现意识活动的创造性，而非机械的直观映照。" },
+      { id: 735, sec: '第一章', tag: '意识来源', q: "托勒密提出“地心说”，哥白尼在此基础上进一步观测研究提出“日心说”推翻了托勒密的结论。这一著名的科学史实证明( )", opts: ["正确意识来源于客观世界，错误意识来源于主观世界", "正确意识来源于主观世界，错误意识来源于客观世界", "正确意识和错误意识都来源于主观世界", "正确意识和错误意识都来源于客观世界"], ans: 3, tip: "“地心说”“日心说”都是基于对客观天象的观测提出——正确意识和错误意识都来源于客观世界，区别只在于是否如实反映。" },
+      { id: 736, sec: '第一章', tag: '两点论重点论', q: "认识我国改革开放和社会主义现代化建设的形势，必须分清主流和支流，看到取得的成绩是主流，只有这样才能不迷失方向，坚定信心。这在哲学上坚持了( )", opts: ["普遍联系的观点", "运动发展的观点", "“重点论”的观点", "“两点论”的观点"], ans: 2, tip: "主流=矛盾的主要方面，支流=矛盾的次要方面；“看到成绩是主流”即着重把握矛盾的主要方面，坚持了重点论。若强调“既看主流又看支流、统筹兼顾”才是两点论。" },
+      { id: 737, sec: '第一章', tag: '必然性与偶然性', q: "唯物辩证法认为( )", opts: ["必然的东西是偶然的，偶然的东西是必然的", "必然性是可以预见的偶然性无法认识", "必然性是不可选择的，偶然性是可以选择的", "必然性意义重大，偶然性可以忽略不计"], ans: 0, tip: "必然性与偶然性对立统一（1994年考研真题）：必然性通过大量偶然性表现出来，偶然性背后隐藏着必然性。B否认偶然性可认识；C、D均为形而上学观点。" },
+      { id: 738, sec: '第一章', tag: '根本方法', q: "唯物辩证法的根本方法是( )", opts: ["逻辑推理方法", "观察实验方法", "矛盾分析法", "归纳演绎方法"], ans: 2, tip: "矛盾分析法是唯物辩证法的根本方法，是认识事物的根本方法。" },
+      { id: 739, sec: '第一章', tag: '螺旋式发展', q: "事物螺旋式发展的基本趋势是( )", opts: ["上升性", "重复性", "回复性", "循环性"], ans: 0, tip: "螺旋式发展=前进性与曲折性的统一，基本趋势是上升的、前进的；曲折、回复只是发展道路的表现形式。" },
+      { id: 740, sec: '第一章', tag: '意识·内容与形式', q: "云南纳西族沿用十多个世纪的东巴文字是一种原始象形文字，它既源于生活，又保持着生动、夸张、简约的图画特征，这表明( )", opts: ["意识的内容是客观的，形式是主观的", "意识是客观存在的如实反映", "意识具有能动性，对改造世界具有指导作用", "意识是物质世界发展到一定阶段的产物"], ans: 0, tip: "“源于生活”→意识的内容来自客观存在（客观）；“图画特征”→形式上带有主体的创造（主观）。意识是客观内容与主观形式的统一。" },
+      { id: 741, sec: '第一章', tag: '古代朴素唯物主义', q: "泰勒斯提出“水是万物的本原”，《管子·水地》篇也表述了“水是万物的根源”的学说。上述观点( )", opts: ["不符合客观实际，属于唯心主义的观点", "是古代朴素唯物主义的观点，既具有合理性和进步性，又具有明显的局限性", "否认了意识是物质的产物和反映", "是完全正确的，属于辩证唯物主义的观点"], ans: 1, tip: "把“水”这一具体物质形态当作万物本原：坚持了物质第一性（合理性、进步性），但只是直观猜测、把复杂问题简单化（局限性）——古代朴素唯物主义。" },
+      { id: 742, sec: '第一章', tag: '世界物质统一性', q: "世界的真正统一性在于它的( )", opts: ["运动性", "存在性", "可知性", "物质性"], ans: 3, tip: "恩格斯：世界的真正统一性不在于它的存在，而在于它的物质性（物质统一性原理）。" },
+      { id: 743, sec: '第一章', tag: '实事求是', q: "邓小平指出:“一个党，一个国家，一个民族，如果一切从本本出发，思想僵化，迷信盛行，那它就不能前进，它的生机就停止了，就要亡党亡国。”这段话重点强调的是( )", opts: ["实事求是，解放思想", "抓住机遇，促成飞跃", "透过现象，抓住本质", "反复实践，发展真理"], ans: 0, tip: "反对“本本主义”和思想僵化，强调一切从实际出发——实事求是、解放思想。" },
+      { id: 744, sec: '第一章', tag: '普遍性与特殊性', q: "马克思主义普遍原理同中国革命具体实践相结合原则的理论基础是( )", opts: ["矛盾的主要方面和矛盾的次要方面相互关系的原理", "矛盾同一性和斗争性相互关系的原理", "矛盾普遍性和矛盾特殊性相互关系的原理", "主要矛盾和次要矛盾相互关系原理"], ans: 2, tip: "普遍原理=共性（普遍性），中国具体实际=个性（特殊性），二者相结合的哲学基础正是矛盾普遍性与特殊性辩证关系原理（关于事物矛盾问题的精髓）。" },
+      { id: 745, sec: '第一章', tag: '联系·中介', q: "科学家洛伦兹说:“可预言:一只蝴蝶在巴西振动翅膀会在得克萨斯引起龙卷风。”这种“蝴蝶效应”的说法( )", opts: ["否认了联系的多样性", "说明了一种事物、现象可以通过一系列的“中介”环节和另一事物现象发生联系", "片面夸大了联系的普遍性", "把联系理解为主观随意的，否认了联系的客观性"], ans: 1, tip: "蝴蝶效应并非直接联系，而是通过一连串“中介”环节传递，说明联系可以通过中介环节实现，体现联系的普遍性和复杂性。" },
+      { id: 746, sec: '第一章', tag: '内容与形式', q: "在内容和形式的矛盾运动中，( )", opts: ["内容是相对稳定的，形式是活跃易变的", "内容和形式都是处在不停的显著运动状况", "内容是活跃易变的，形式是相对稳定的", "内容的变化总是落后于形式的变化"], ans: 2, tip: "内容是事物存在的基础，比较活跃易变；形式则相对稳定。二者矛盾运动：形式适应内容则促进发展，落后于内容则成为桎梏。" },
+      { id: 747, sec: '第一章', tag: '物质范畴', q: "马克思主义哲学关于物质范畴的正确理解是( )", opts: ["物质是自然界的具体的物质形态", "物质是从各种物的总和中抽象出来的", "物质的唯一特性是它的可感知性", "物质是各种实物的总和"], ans: 1, tip: "恩格斯：物质是从各种物的总和中抽象出来的——物质范畴是万事万物的最高共性；A把物质等同具体形态，D混淆“总和”与“抽象”，C的正确表述是客观实在性。" },
+      { id: 748, sec: '第一章', tag: '发展本质', q: "发展的本质是( )", opts: ["生物运动的绝对性和无条件性", "新事物的产生和旧事物的灭亡", "数量的增减和场所的更替", "事物内部的矛盾性"], ans: 1, tip: "发展是前进的、上升的运动，其实质是新事物的产生和旧事物的灭亡；C只是量变（一般变化），D是发展的动力而非本质。" },
+      { id: 749, sec: '第一章', tag: '观念反映存在', q: "鲁迅说:“天才们无论怎样说大话……他们写出来的，也不过是三只眼，长颈子，就是在常见的人体上，增加了眼睛一只，增长了颈子二三尺而已。”这表明( )", opts: ["事物之间是普遍联系的", "人具有主观能动性", "一切要从实际出发", "任何观念都是对客观存在的反映"], ans: 3, tip: "鬼神形象不过是在人体基础上加加减减——即使最荒诞的观念也能在现实中找到原型，说明任何观念都是对客观存在的反映（如实或歪曲之分）。" },
+      { id: 750, sec: '第一章', tag: '运动与静止', q: "太阳每天都会升起，而太阳每天又都是新的。这一说法( )", opts: ["只看到了绝对运动", "既看到绝对运动，也看到了相对运动", "是一种诡辩论的观点", "既看到绝对运动，也看到了相对静止"], ans: 3, tip: "“每天都会升起”看到相对静止（太阳还是那个太阳、规律如常），“每天又都是新的”看到绝对运动——动中有静、静中有动的辩证统一。" },
+      { id: 751, sec: '第一章', tag: '规律客观性', q: "“不雨花犹落，无风絮自飞。”蕴含的哲理最确切的是( )", opts: ["绝对运动与相对静止是统一的", "事物运动的规律是客观的", "人类社会的发展必须尊重规律", "有些事物的运动是没有规律的"], ans: 1, tip: "无雨花也落、无风絮也飞：花落絮飞有其自身规律，不因外部条件或人的意志而改变——规律是客观的；D本身错误（一切事物的运动都有规律）。" },
+      { id: 752, sec: '第一章', tag: '整体与部分', q: "黑格尔说，割下来的手就不是真正的人手了。这句话表达的哲学道理是( )", opts: ["承认普遍联系的辩证法观点", "否认联系的形而上学观点", "承认世界的本原是物质的", "承认世界的统一性"], ans: 0, tip: "手离开身体（整体）就失去手的功能和意义——整体与部分相互依存，是承认普遍联系的辩证法观点。" },
+      { id: 753, sec: '第一章', tag: '意识·人脑机能', q: "科学家首次精确发现人类大脑记忆是如何形成的：人脑内侧颞叶负责自觉回忆体验事件和场景情节，形成新的记忆内容时神经细胞会在精确的时间产生激活。这表明( )", opts: ["意识是物质世界长期发展的产物", "意识是人脑的机能和属性", "大脑是产生意识的生理基础", "意识是客观存在的主观映像"], ans: 1, tip: "记忆（意识活动）依赖人脑内侧颞叶与神经细胞的激活，说明意识是人脑这一高度发达的物质器官的机能和属性。" }
+    ];
+
+    // ===== 马原·第二章章节测验（38题，2026-12-04 抓取自学习通 workId=59182216，实证97.3分题库）=====
+    var MY_CH2 = [
+      { id: 761, sec: '第二章', tag: '认识路线', q: "两条根本对立的认识路线是( )", opts: ["可知论与不可知论", "唯物辩证法与形而上学", "唯物主义反映论与唯心主义先验论", "能动革命的反映论与直观被动的反映论"], ans: 2, tip: "唯物主义反映论（从物到感觉和思想）与唯心主义先验论（从思想和感觉到物）是两条根本对立的认识路线；D 是新旧唯物主义反映论之间的区别。" },
+      { id: 762, sec: '第二章', tag: '真理定义', q: "“对客观事物的反映即是真理”，这是( )", opts: ["混淆了真理性认识与一般认识的错误观点", "辩证唯物主义的真理观", "一切唯物主义的真理观", "混淆了真理的客观性和规律客观性的错误观点"], ans: 0, tip: "真理是对客观事物及其规律的正确反映——“反映”未必“正确”，一般认识也是对客观事物的反映但不是真理。该说法混淆了真理性认识与一般认识。" },
+      { id: 763, sec: '第二章', tag: '熟知与真知', q: "根据认识的发展规律，在认识的“熟知”与“真知”问题上的正确观点是( )", opts: ["熟知即真知", "熟知不等于真知", "熟知起源于真知", "熟知必然转化为真知"], ans: 1, tip: "熟知是对表面现象的熟悉，真知是对本质和规律的把握；日常熟悉的东西未必真正被理解，熟知不等于真知。" },
+      { id: 764, sec: '第二章', tag: '意识本质', q: "意识的本质是( )", opts: ["大脑的机能和属性", "人脑的机能和属性，对客观世界的主观映象", "大脑的分泌物", "思维的各种现象"], ans: 1, tip: "意识的本质有两层：人脑的机能和属性（生理基础）+对客观世界的主观映象（内容来源）。“分泌物”是庸俗唯物主义。" },
+      { id: 765, sec: '第二章', tag: '感觉主体性', q: "“忧心忡忡的穷人甚至对最美丽的风景都没有什么感觉;贩卖矿物的商人只看矿物的商业价值，他没有矿物学的感觉”这说明( )", opts: ["人的感觉具有先验性", "人的感觉具有主观性", "人的感觉具有主体性", "人的感觉具有经验性"], ans: 2, tip: "马克思语。感觉受主体自身状况（需要、处境、实践背景）的制约——穷人与商人对同一对象产生不同感觉，体现认识的主体性。" },
+      { id: 766, sec: '第二章', tag: '主观能动性', q: "在人与客观规律的关系问题上，人的主观能动性表现在( )", opts: ["人可以创造客观规律", "人可以改变客观规律", "人可以认识和利用客观规律", "人可以消灭客观规律"], ans: 2, tip: "规律是客观的，不能被创造、改变、消灭；人的主观能动性表现在认识和利用规律，为实践服务。" },
+      { id: 767, sec: '第二章', tag: '意识能动·唯心', q: "“心诚则灵，心不诚则不灵”的说法是( )", opts: ["主张物质和意识具有统一性的辩证唯物主义观点", "主张思想就是物质的庸俗唯物主义的观点", "认为世界是绝对精神外化的客观唯心主义观点", "夸大了意识能动作用的唯心主义观点"], ans: 3, tip: "把“心诚”当作事情成败的决定因素，夸大了意识的能动作用，属于唯心主义观点。" },
+      { id: 768, sec: '第二章', tag: '能动作用前提', q: "正确发挥意识能动作用的客观前提是( )", opts: ["个人积极性的发挥", "集体智慧的调动", "解放思想", "对客观规律的正确反映"], ans: 3, tip: "尊重客观规律、对规律的正确反映是正确发挥意识能动作用的客观前提；离开规律的“能动”是盲目蛮干。" },
+      { id: 769, sec: '第二章', tag: '能动实现途径', q: "意识能动性实现的根本途径是( )", opts: ["社会实践", "主观努力", "客观规律", "先进的物质手段"], ans: 0, tip: "意识不能直接改变现实，必须通过社会实践才能作用于外部世界——实践是意识能动性实现的根本途径。" },
+      { id: 770, sec: '第二章', tag: '意识能动·列宁', q: "列宁关于“人的意识不仅反映客观世界，而且创造客观世界”的说法( )", opts: ["夸大了意识的作用", "正确地指出了意识的能动作用", "具有唯意志主义的倾向", "是主观唯心主义的表现"], ans: 1, tip: "列宁的话是辩证唯物主义命题：意识通过指导实践改造世界、“创造”对象世界，正确地指出了意识的能动作用，并未夸大。" },
+      { id: 771, sec: '第二章', tag: '主体客体关系', q: "主体和客体的关系，从根本上说是( )", opts: ["认识关系和实践关系", "认识和被认识的关系", "改造与被改造的关系", "相互作用的关系"], ans: 0, tip: "主体与客体的关系包括实践关系、认识关系、价值关系等，从根本上说是实践关系和认识关系（考研原题）。" },
+      { id: 772, sec: '第二章', tag: '认识主体差异', q: "古希腊的怀疑论者们强调说对同一事物，不同的人感觉是不同的，如同一盆水，有人感觉说温，有人感觉说凉。这说明( )", opts: ["世界的真实状况是人们无法知道的", "认识结果是由主体决定的", "认识具有主体差异性", "认识具有客观性"], ans: 2, tip: "不同主体对同一对象的感觉不同，说明认识具有主体差异性；但这推不出“世界不可知”（A是怀疑论的错误结论），也不是认识结果由主体决定（B是唯心主义）。" },
+      { id: 773, sec: '第二章', tag: '直观反映论', q: "旧唯物主义认识论把认识看成( )", opts: ["人们纯思维的理性活动", "不断反复、无限发展的认识过程", "主体对客体的能动反映", "照镜子似的、直观被动的反映"], ans: 3, tip: "旧唯物主义是直观反映论，把认识看作照镜子式的被动接受；C（能动反映）是辩证唯物主义的观点。" },
+      { id: 774, sec: '第二章', tag: '真理检验标准', q: "实践是检验真理的唯一标准，主要是因为实践是一种( )", opts: ["客观物质性活动", "自觉能动性活动", "直接现实性活动", "社会历史性活动"], ans: 2, tip: "实践具有直接现实性，能把主观认识变成客观现实，使认识与客观实际直接对照——这是它成为检验真理唯一标准的根据。" },
+      { id: 775, sec: '第二章', tag: '意识内容形式', q: "意识是“客观存在的主观映象”是指( )", opts: ["意识是沟通客观和主观的桥梁", "意识是客观精神和主观感觉的产物", "意识的形式是客观的，而内容是主观的", "意识的内容和源泉是客观的，而形式是主观的"], ans: 3, tip: "意识的内容（反映对象）和源泉（客观世界）是客观的，形式（感觉、表象、概念等主观形态）是主观的；C 把内容与形式说反了。" },
+      { id: 776, sec: '第二章', tag: '认识反复性', q: "一个正确的认识往往需要经过( )", opts: ["由实践到认识、由认识到实践的过程", "由感性认识到理性认识，由理性认识到实践的过程", "由实践到认识、由认识到实践的多次反复才能完成", "由物质到精神，由精神到物质的过程"], ans: 2, tip: "认识运动具有反复性和无限性，一个正确认识往往要经过实践—认识—再实践—再认识的多次反复才能完成。" },
+      { id: 777, sec: '第二章', tag: '真理判别', q: "辨别一种认识是不是真理的关键是看它( )", opts: ["是不是被大多数人所接受", "是不是反映客观事物的本质和规律", "是不是具有绝对性", "是不是能够满足人的需要"], ans: 1, tip: "真理是对客观事物及其规律的正确反映，关键看它是否与客观实际相符；A 是“多数人说了算”，D 是实用主义真理观，均错误。" },
+      { id: 778, sec: '第二章', tag: '能动作用表现', q: "辩证唯物主义认为意识对物质的能动作用最重要的表现是( )", opts: ["只有正确的意识才能改造世界", "人能够利用规律，通过实践自觉地改造客观世界", "人不能改造和利用规律", "人能够自觉地改造和利用客观规律"], ans: 1, tip: "意识能动作用最重要的表现：人利用对规律的认识，通过实践自觉地改造客观世界。注意 B 点出了“通过实践”这一关键环节。" },
+      { id: 779, sec: '第二章', tag: '实践含义', q: "实践的科学含义是( )", opts: ["人类一切有意识有目的的活动", "人类为了生存而必须适应环境的活动", "人们处理相互之间关系的活动", "人类能动地改造客观世界的物质活动"], ans: 3, tip: "实践是人类能动地改造客观世界的物质活动，具有直接现实性、自觉能动性和社会历史性；A 过宽（纯意识活动不是实践），B 是适应而非改造。" },
+      { id: 780, sec: '第二章', tag: '知识相对性', q: "承认我们知识的相对性就( )", opts: ["必然归结为诡辩论", "必然归结为怀疑主义", "必然归结为不可知论", "可以防止认识的僵化"], ans: 3, tip: "辩证地承认知识的相对性（相对中有绝对），能防止认识僵化、推动认识发展；只有把相对性绝对化才会陷入诡辩、怀疑论和不可知论。" },
+      { id: 781, sec: '第二章', tag: '反映论先验论', q: "唯物主义认识论和唯心主义认识论的根本区别在于( )", opts: ["是否承认认识是主体对客体的反映", "是否承认人有认识能力", "是否承认世界是可以被认识的", "是否承认认识世界是为了改造世界"], ans: 0, tip: "唯物主义坚持反映论（认识是对客观世界的反映），唯心主义坚持先验论（认识先于物质经验）——分水岭是是否承认“反映”。" },
+      { id: 782, sec: '第二章', tag: '认识目的', q: "认识的最终目的是( )", opts: ["发现真理", "认识世界", "改造世界", "创立新理论"], ans: 2, tip: "认识世界是为了改造世界，改造世界（实践）是认识的最终目的。" },
+      { id: 783, sec: '第二章', tag: '跟着感觉走', q: "在认识问题上，“跟着感觉走”是( )", opts: ["唯物主义思想的表现", "不可知论思想的表现", "机械唯物论的观点", "否认理论对实践的指导作用"], ans: 3, tip: "“跟着感觉走”片面夸大感性认识，凭感觉行事而不以科学理论为指导，实质是否认理论对实践的指导作用（1998年考研原题）。" },
+      { id: 784, sec: '第二章', tag: '价值评价', q: "逐渐“飞入寻常百姓家”的人工智能对人类的社会生活产生了巨大影响。对此，技术乐观派认为人工智能为人类发展更新了“发动机”，悲观派则认为人工智能的发展可能导致“人类的终结”。对人工智能社会效用的评价是( )", opts: ["对客观发展规律的真理性评", "对主体发展程度的认知性评", "受主体情感的主观性评价", "价值性评价"], ans: 3, tip: "对人工智能“社会效用”的讨论是关于意义与利害的评价，属价值性评价；价值评价因主体立场、需要不同而呈现差异（乐观派/悲观派）。" },
+      { id: 785, sec: '第二章', tag: '主观唯心', q: "“存在就是被感知”是( )", opts: ["机械唯物主义观点", "客观唯物主义观点", "朴素唯物主义观点", "主观唯心主义观点"], ans: 3, tip: "贝克莱的命题，把事物的存在归结于“被感知”（我的感觉），是主观唯心主义的典型。" },
+      { id: 786, sec: '第二章', tag: '实践客体', q: "实践的客体是( )", opts: ["绝对精神的对象化", "客观物质世界", "人的意识的创造物", "进入主体的认识和实践范围的客观事物"], ans: 3, tip: "客体是实践活动和认识活动所指向的对象，即进入主体活动范围的客观事物；B“客观物质世界”过宽——未进入主体活动范围的只是潜在客体。" },
+      { id: 787, sec: '第二章', tag: '人脑与意识', q: "意识是人脑的机能，表现( )", opts: ["人脑是意识的源泉", "意识是人脑自生的", "意识是人脑的分泌物", "人脑是产生意识的物质器官"], ans: 3, tip: "“意识是人脑的机能”即人脑是产生意识的物质器官（生理基础）。意识的源泉是客观世界（A错）；“自生”“分泌物”是唯心主义/庸俗唯物主义。" },
+      { id: 788, sec: '第二章', tag: '反作用途径', q: "实现意识对物质反作用的基本途径是( )", opts: ["学习书本知识", "参加社会实践", "进行社会调查", "研究实际情况"], ans: 1, tip: "意识不能直接改变现实，必须通过参加社会实践，把观念的东西变成现实的力量，才能实现对物质的反作用。" },
+      { id: 789, sec: '第二章', tag: '意识社会产物', q: "“狼孩”没有意识，这一事实说明( )", opts: ["意识是生物界长期发展的产物", "意识是社会的产物", "意识是人脑发展的产物", "意识是对客观世界的反映"], ans: 1, tip: "狼孩有人脑却脱离人类社会、没有意识——说明意识不仅是人脑的机能，更是社会的产物（劳动和社会交往在意识产生中起决定作用）。" },
+      { id: 790, sec: '第二章', tag: '意识能动·设计', q: "先设计，后施工，才能建成楼房，这一事实说明( )", opts: ["物质决定意识，意识具有能动作用", "意识对物质有决定作用", "先有意识，后有物质", "设计构思是工程师头脑自身的"], ans: 0, tip: "设计（意识）源于客观物质条件并指导施工（能动作用），体现物质决定意识、意识具有能动作用；并非意识决定物质。" },
+      { id: 791, sec: '第二章', tag: '物质意识关系', q: "辩证唯物主义关于物质和意识的关系的全面看法是( )", opts: ["物质是第一性，意识是第二性", "物质决定意识，意识是人脑的机能", "物质决定意识，意识反作用于物质", "物质是意识的根源，意识是对物质的反映"], ans: 2, tip: "“全面”的看法包括两方面：物质决定意识（唯物论）+意识对物质具有能动的反作用（辩证法）；A、D 只讲了决定关系，不“全面”。" },
+      { id: 792, sec: '第二章', tag: '能动反映论', q: "“观念的东西不外是移入人脑并在人的头脑中改造过的物质的东西而已。”这一观点是( )", opts: ["客观唯心主义观点", "朴素唯物主义观点", "唯意志主义观点", "辩证唯物主义观点"], ans: 3, tip: "马克思语：观念是对物质世界的反映（唯物），但经过头脑“改造”（能动）——能动的反映论，辩证唯物主义观点。" },
+      { id: 793, sec: '第二章', tag: '自由王国状态', q: "下列属于自由王国社会状态的是( )", opts: ["奴隶社会", "封建社会", "资本主义社会", "共产主义社会"], ans: 3, tip: "从必然王国向自由王国的飞跃：共产主义社会人们摆脱了盲目必然性的支配，自觉创造自己的历史，是自由王国的实现。" },
+      { id: 794, sec: '第二章', tag: '才智与实践', q: "马克思指出:“搬运夫和哲学家之间的原始差别要比家犬和猎犬之间的差别小得多，它们之间的鸿沟是分工掘成的”这表明( )", opts: ["人的聪明才智无先天区别", "人的聪明才智得大小主要取决于主观努力的程度", "人的聪明才智主要来源于后天实践", "人的聪明才智由其社会政治地位决定"], ans: 2, tip: "“鸿沟是分工掘成的”——分工即社会实践条件的差异，说明人的才智差异主要来自后天实践，而非天赋。" },
+      { id: 795, sec: '第二章', tag: '感性理性阶段', q: "“感觉到了的东西，我们不能立即理解它，只有理解了的东西，才能更深刻地感觉它。”这一观点说明( )", opts: ["感性认识对人认识事物本质没有实际意义", "感性认识是整个认识的起点", "感性认识是认识的初级阶段，理性认识是认识的高级阶段", "感性认识的局限性"], ans: 2, tip: "毛泽东《实践论》。感觉（感性）→理解（理性）体现认识由初级阶段向高级阶段的上升，“更深刻地感觉”又体现理性对感性的指导——C 概括了完整的阶段递进关系（平台判定答案）；D 只抓住前半句。" },
+      { id: 796, sec: '第二章', tag: '自由王国含义', q: "自由王国是指人们( )", opts: ["处于绝对自由的原始社会状态", "不再受自然规律和社会规律支配的状态", "允许自由竞争的资本主义状态", "摆脱了自然和社会关系的奴役，成为自己社会关系主人的状态"], ans: 3, tip: "自由王国：人们摆脱盲目必然性（自然与社会的奴役）的支配、自觉创造历史的状态；规律不能摆脱（B错），原始社会受自然奴役（A错）。" },
+      { id: 797, sec: '第二章', tag: '主客体相互作用', q: "“只有音乐才能激起人们的音乐感;对于没有音乐感的耳朵来说，最美的音乐也毫无意义”。这表明( )", opts: ["人的认识是主体与客体相互作用的过程和结果", "人的感觉能力决定认识的产生和发展", "人的认识能力是由人的生理结构决定的", "事物因人的感觉而存在"], ans: 0, tip: "马克思语（2007年考研题）。音乐（客体）与音乐感的耳朵（主体）相互需要——认识产生于主体与客体的相互作用；B、C、D 均夸大主体一方。" },
+      { id: 798, sec: '第二章', tag: '感性经验支撑', q: "同一句格言，年轻人的理解没有饱经风霜的老人理解丰富。这说明( )", opts: ["感性经验支撑下的理性认识更丰富深刻", "理性指导下的感性认识丰富", "理性认识依赖于感性认识", "感性认识依赖于理性认识"], ans: 0, tip: "黑格尔语（2015年考研题）。老人“饱经风霜”（感性经验丰富），对格言（理性内容）的理解更深远——感性经验支撑下的理性认识更丰富深刻。" }
+    ];
+
+    // ===== 马原·第三章章节测验（36题，2026-12-18 抓取自学习通 workId=59697096，满分100实证题库）=====
+    var MY_CH3 = [
+      { id: 849, sec: '第三章', tag: '社会关系基础', q: "全部人类社会关系中,最基础的关系是( )", opts: ["血缘亲族关系", "社会生产关系", "政治思想关系", "阶级压迫关系"], ans: 1, tip: "生产关系（经济关系）是最基本、最基础的社会关系，决定着政治、思想等其他一切社会关系。" },
+      { id: 850, sec: '第三章', tag: '人口因素', q: "人口因素在社会发展中的作用是( )", opts: ["可以制约和影响社会发展", "可以决定国家的贫富强弱", "可以决定社会制度的性质", "可以决定社会制度的更替"], ans: 0, tip: "人口因素是社会存在的重要物质条件，能加速或延缓社会发展（制约、影响），但不能决定社会制度的性质和更替。" },
+      { id: 851, sec: '第三章', tag: '生产方式', q: "物质资料的生产方式包括( )", opts: ["劳动者和劳动工具两个方面", "劳动资料和劳动对象两个方面", "生产力和生产关系两个方面", "生产关系和生资料两个方面"], ans: 2, tip: "生产方式=生产力（劳动者+劳动资料+劳动对象）+生产关系（经济制度），是社会存在和发展的决定性力量。" },
+      { id: 852, sec: '第三章', tag: '生产关系决定项', q: "生产关系包括多项内容,其中起决定作用的是( )", opts: ["劳动者的分工形式", "生产资料所有制形式", "产品的分配方式", "商品的交换方式"], ans: 1, tip: "生产资料所有制关系是生产关系的基础和核心，决定着人们在生产中的地位、交换与分配关系。" },
+      { id: 853, sec: '第三章', tag: '国家本质', q: "国家的本质是( )", opts: ["管理社会各项事业", "保卫社会秩序的安定", "保卫国家领土主权的完整", "统治阶级压迫被统治阶级的工具"], ans: 3, tip: "国家是阶级矛盾不可调和的产物，其实质是经济上占统治地位的阶级进行统治的暴力工具（阶级压迫工具）。" },
+      { id: 854, sec: '第三章', tag: '社会意识', q: "社会意识是( )", opts: ["社会的精神生活过程", "社会的政治生活过程", "人类改造自然的过程", "人类改造社会的过程"], ans: 0, tip: "社会意识是社会精神生活过程的总和，是社会存在的反映（政治生活过程属于社会上层建筑中的政治领域）。" },
+      { id: 855, sec: '第三章', tag: '意识形态范围', q: "下列各组社会意识诸形式中,全部属于意识形态范围的是( )", opts: ["自然科学、道德、宗教", "法律思想、逻辑学、宗教", "政治思想、艺术、语言学", "法律思想、哲学、宗教"], ans: 3, tip: "意识形态：政治法律思想、道德、艺术、宗教、哲学等（有阶级性）；非意识形态：自然科学、逻辑学、语言学（无阶级性）。D 组全部属于意识形态。" },
+      { id: 856, sec: '第三章', tag: '社会革命', q: "严格意义上的社会革命是指( )", opts: ["思想.文化.技术领域的重大变革", "革命阶级推翻反动阶级的政治统治", "统治阶级内部政权更替", "反动阶级重新篡夺政权"], ans: 1, tip: "严格意义的社会革命：革命阶级推翻反动阶级的政治统治、用先进社会制度代替旧社会制度的根本性变革。" },
+      { id: 857, sec: '第三章', tag: '英雄史观', q: "英雄史观的理论出发点是( )", opts: ["人是社会运动的主体", "社会意识决定社会存在", "社会意识有能动的反作用", "社会运动是受偶然性支配的"], ans: 1, tip: "英雄史观（唯心史观）把少数英雄人物的意志当作历史根源，其理论出发点是“社会意识决定社会存在”。" },
+      { id: 858, sec: '第三章', tag: '历史条件制约', q: "“任何英雄人物的历史作用都不能超出他们所处历史条件所许可的范围 ”,这种看法是( )", opts: ["宿命论观点", "机械论观点", "历史循环论观点", "历史唯物主义观点"], ans: 3, tip: "历史人物的作用受历史条件（时代、阶级、实践水平）制约，这是历史唯物主义的科学观点，不是宿命论。" },
+      { id: 859, sec: '第三章', tag: '群众观点', q: "坚持无产阶级政党的群众观点,就是坚信( )", opts: ["群众的意见总是正确的", "群众都有高度的共产主义觉悟", "群众自己解放自己", "群众运动都是合理的"], ans: 2, tip: "群众观点的核心：人民群众自己解放自己（尊重群众的首创精神）；A、B、D 均是绝对化的错误表述。" },
+      { id: 860, sec: '第三章', tag: '科技第一生产力', q: "“科学技术是第一生产力 ”这是因为( )", opts: ["它是构成生产力最重要的独立要素", "它是直接现实的生产力要素", "它能把生产力系统诸要素组合起来构成现实生产力", "它渗透于现代生产力系统各要素之中从而转化为现实的生产力"], ans: 3, tip: "科技不是独立要素，而是通过“渗透”于劳动者、劳动资料、劳动对象之中转化为现实生产力（考研原题）；C 的“组合”是管理的作用方式。" },
+      { id: 861, sec: '第三章', tag: '根本动力', q: "人类社会发展的根本动力是( )", opts: ["阶级矛盾和阶级斗争", "社会基本矛盾", "社会革命和改革", "科学技术的发展和进步"], ans: 1, tip: "社会基本矛盾（生产力与生产关系、经济基础与上层建筑的矛盾）是社会发展的根本动力；阶级斗争是阶级社会发展的直接动力。" },
+      { id: 862, sec: '第三章', tag: '相对独立性', q: "社会意识相对独立性的最突出表现是它( )", opts: ["同社会存在发展的不同步性", "具有历史的继承性", "对社会存在具有能动的反作用", "同社会经济的发展具有不平衡性"], ans: 2, tip: "相对独立性的表现：不同步、不平衡、继承、相互作用、能动反作用——最突出的表现是对社会存在的能动的反作用（教材原文）。" },
+      { id: 863, sec: '第三章', tag: '生产关系决定项', q: "在生产关系中起决定作用的是( )", opts: ["生产资料所有制", "产品的分配和交换", "在生产中人与人的关系", "管理者和生产者的不同地位"], ans: 0, tip: "与第4题同考点：生产资料所有制是生产关系的基础和核心，起决定作用。" },
+      { id: 864, sec: '第三章', tag: '生产力决定生产关系', q: "“手推磨产生的是封建主的社会,蒸汽磨产生的是工业资本家的社会 ”,这句话揭示了( )", opts: ["生产工具是衡量生产方水平的重要尺度", "科学技术是第一生产力", "社会形态的更替有其一定的顺序性", "物质生产的发展需要建立相应的生产关系"], ans: 3, tip: "马克思语（《哲学的贫困》）：有什么样的生产力就会产生与之相适应的生产关系——生产力决定生产关系（题库验证答案 D）。" },
+      { id: 865, sec: '第三章', tag: '一般规律', q: "人类社会发展的一般规律是( )", opts: ["生产方式内部的矛盾规律", "生产力和生产关系、经济基础和上层建筑之间的矛盾运动规律", "社会存在和社会意识的矛盾规律", "物质生产和精神生产的矛盾规律"], ans: 1, tip: "社会发展的两大基本规律：生产关系一定要适合生产力状况的规律、上层建筑一定要适合经济基础状况的规律。" },
+      { id: 866, sec: '第三章', tag: '科技革命', q: "“蒸汽、 电力和自动纺织机甚至是比巴尔贝斯、拉斯拜尔和布朗基诸位公民更危险万分的革命家。 ”这一论断的含义是( )", opts: ["科技革命是对统治阶级的极大威胁", "科技革命对变革社会制度具有直接的决定作用", "滥用科技革命的成果会对人类造成“危险 ”", "科技革命导致社会政治革命"], ans: 3, tip: "马克思语。科技（生产力）的变革比个别革命家更深刻地推动社会变革——研招网考研原题答案：科技革命推动社会革命（对应D）；“极大威胁”（A）是干扰项，切莫凭直觉误选。" },
+      { id: 867, sec: '第三章', tag: '改革动力', q: "“事实雄辩地证明,改革开放是决定当代中国命运的关键抉择,是发展中国特色社会主义、实现中华民族伟大复兴的必由之路;……只有改革开放才能发展中国、发展社会主义、发展马克思主义。 ”这表明( )", opts: ["改革是社会主义社会发展的最终动力", "改革只是推动社会主义社会发展的重要动力", "改革对于社会主义社会的发展具有重要意义", "社会主义中国所取得的所有成就都归功于改革"], ans: 2, tip: "改革是社会主义制度自我完善和发展的途径（重要动力，不是“最终动力”——最终动力是社会基本矛盾）；B 的“只是”是弱化干扰项，D 绝对化。" },
+      { id: 868, sec: '第三章', tag: '历史观基本问题', q: "历史观的基本问题是( )", opts: ["物质和精神的关系问题", "历史主体和历史客体的关系问题", "社会存在和社会意识的关系问题", "生产力和生产关岽的关系问题"], ans: 2, tip: "历史观的基本问题：社会存在和社会意识的关系问题（与哲学基本问题“物质与意识”对应，而非混同）。" },
+      { id: 869, sec: '第三章', tag: '自然历史过程', q: "“社会形态的发展是一种自然历史过程 ”。这句话说的是( )", opts: ["社会规律与自然规律完全相同", "社会规律是纯粹自发的过程", "社会发展不受人的思想动机的影响", "社会发展具有不依人的意志为转移的客观规律性"], ans: 3, tip: "“自然历史过程”强调社会发展同自然界一样有客观规律性（不依人的意志为转移）；但社会规律与自然规律的形成机制不同（A、B 错）。" },
+      { id: 870, sec: '第三章', tag: '主体选择与决定论', q: "主体选择是指作为历史主体的人,从自身的需要和知识结构、经验、技能出发,根据历史的客观条件和发展趋势确定自己行为的方式和方向的行动。这种观点说明( )", opts: ["承认主体选择作用必然否定历史决定论", "承认主体选择作用与承认历史决定论不矛盾", "任何一种社会制度的产生都根源于主体的选择", "历史决定论是根本错误的"], ans: 1, tip: "主体选择以客观条件和趋势为基础——承认主体选择作用与承认历史决定论并不矛盾（辩证统一）。" },
+      { id: 871, sec: '第三章', tag: '跨越式发展', q: "美国跨越了奴隶社会和封建社会,从原始社会直接过渡到资本主义社会;日耳曼人没有经过奴隶社会直接过渡到封建社会;中国一些少数民族由前资本主义社会直接过渡到社会主义社会。这些历史事实说明( )", opts: ["五种社会形态划分的理论是错误的", "社会形态更替没有规律可以遵循", "它们违背历史发展的客观规律", "它们是以世界范围内五种社会形态依次更替为前提的"], ans: 3, tip: "个别国家、民族的跨越式发展（非顺序性）以人类总体上五种社会形态依次更替为前提，是统一性与多样性的统一。" },
+      { id: 872, sec: '第三章', tag: '经济基础', q: "经济基础是( )", opts: ["一个社会中生产力的总和", "一个社会中生产力和生产关系的总和", "一个社会中科学技术和经济管理的总和", "一个社会中占统治地位的生产关系各方面的总和"], ans: 3, tip: "经济基础是由社会一定发展阶段的生产力所决定的生产关系的总和，其核心是占统治地位的生产关系各方面（教材原文）。" },
+      { id: 873, sec: '第三章', tag: '物质关系', q: "经济基础在社会关系中属于( )", opts: ["物质关系", "阶级关系", "政治关系", "思想关系"], ans: 0, tip: "经济基础属于社会的物质关系（经济关系）；政治关系、思想关系属于上层建筑。" },
+      { id: 874, sec: '第三章', tag: '社会规律实现', q: "由于社会历史是有意识有目的活动着的人创造的,因此( )", opts: ["社会规律是由人所创造的", "人们可以改造或消灭社会规律", "社会发展规律只能通过人的自觉活动起作用", "人的活动都体现社会规律"], ans: 2, tip: "社会规律形成并实现于人的自觉活动之中——“只能通过人的自觉活动起作用”是社会规律区别于自然规律的特点；但规律不能被人创造、改造、消灭。" },
+      { id: 875, sec: '第三章', tag: '科技革命杠杆', q: "科学技术革命作为社会动力体系中一种动力,它是( )", opts: ["社会发展的直接动力", "社会发展的根本动力", "社会发展的一般动力", "历史的有力的杠杆"], ans: 3, tip: "科技革命是“历史的有力的杠杆”（恩格斯语）、“意义上的革命家”；直接动力=阶级斗争（阶级社会），根本动力=社会基本矛盾。" },
+      { id: 876, sec: '第三章', tag: '唯意志论', q: "人们自己创造自己的历史,因此历史发展的方向是由人自觉选定的,这是( )", opts: ["历史唯物主义的观点", "唯意志论观点", "宿命论观点", "机械唯物主义观点"], ans: 1, tip: "“历史发展方向由人自觉选定”夸大了人的意志的作用，是唯意志论；前半句正确，后半句才是错误所在（整体判断）。" },
+      { id: 877, sec: '第三章', tag: '历史创造者', q: "唯物史观和唯心史观在谁是历史创造者问题上的根本对立在于是否承认( )", opts: ["人的意识在历史活动中有能动作用", "个别人物在历史上的突出作用", "人民群众是历史的创造者", "知识分子在历史上起决定作用"], ans: 2, tip: "唯物史观：人民群众是历史的创造者；唯心史观：英雄人物创造历史。根本分歧在于是否承认人民群众的创造作用。" },
+      { id: 878, sec: '第三章', tag: '形态统一性', q: "社会形态发展道路的统一性,根源在于( )", opts: ["社会基本矛盾的运动", "生产力与生产关系的矛盾运动", "经济基础和上层建筑的矛盾运动", "主体和客体的矛盾运动"], ans: 0, tip: "统一性（五种形态依次演进的总趋势）根源于社会基本矛盾的运动（整体表述）；B、C 只是其中侧面。" },
+      { id: 879, sec: '第三章', tag: '不平衡性', q: "19 世纪经济上落后的德国却成为欧洲最先进思想的发源地,这一事件最突出地表明( )", opts: ["社会意识对社会存在具有能动的反作用", "社会意识不完全由社会存在决定", "社会意识与社会经济发展水平存在不平衡性", "社会意识与社会存在不一致"], ans: 2, tip: "经济落后、哲学先进——社会意识发展水平与社会经济发展水平的不平衡性（经典例证，教材原文）。" },
+      { id: 880, sec: '第三章', tag: '历史合力论', q: "“无数相互交错的力量产生出一个总的结果,即历史事实,这个结果又可以看作一个作为整体的、不自觉地和不自主的起作用的力量的产物。所以以往的历史总是像一种自然过程一样地进行。 ”这说明( )", opts: ["社会发展是自发的", "社会发展的规律是可以被认识的", "社会发展有客观规律", "社会规律同自然过程的规律是相通的"], ans: 2, tip: "恩格斯“历史合力论”：无数意志的合力形成历史结果，历史像自然过程一样进行——说明社会发展有客观规律。" },
+      { id: 881, sec: '第三章', tag: '意识反作用', q: "大众心理影响经济走势,能正确解释这一现象的观点是( )", opts: ["社会意识对社会存在具有决定作用", "社会心理可以左右社会发展方向", "只有正确的社会意识才能影响社会发展", "社会意识反作用于社会存在"], ans: 3, tip: "大众心理（社会意识）影响经济走势（社会存在），体现社会意识的能动反作用（考研原题）；A 颠倒了决定关系。" },
+      { id: 882, sec: '第三章', tag: '意志合力', q: "在人的意志对社会发展的作用这一问题上,历史唯物主义认为( )", opts: ["任何人的意志对社会发展的总结果都起着作用,因而都包括在这个总结果之中", "任何人的意志都必然是合乎社会发展规律的意志", "任何人的意志都不能完全改变社会发展的总趋势", "任何人的意志都只能受社会发展规律的支配,而不能有自由"], ans: 0, tip: "恩格斯合力论：“每个意志都对合力有所贡献，因而是包括在这个合力里面的”——任何人的意志都参与形成历史总结果（考研原题）。" },
+      { id: 883, sec: '第三章', tag: '社会有机体基础', q: "社会有机体存在和发展的基础是( )", opts: ["生产实践", "劳动工具", "语言", "精神文明"], ans: 0, tip: "生产实践（物质生产劳动）是社会有机体存在和发展的基础，其他一切社会活动都以它为前提。" },
+      { id: 884, sec: '第三章', tag: '哲学不平衡性', q: "恩格斯指出 :“经济上落后的国家在哲学上仍然能够演奏第一提琴 ”,这句话所指的是( )", opts: ["社会存在决定社会意识", "社会意识的变化同经济基础的变化不完全同步", "社会意识发展水平同社会经济发展水平的不平衡性", "哲学的发展具有其历史继承性"], ans: 2, tip: "经济落后而哲学先进——社会意识发展水平同社会经济发展水平的不平衡性；与第31题同考点（注意与“不同步性”区分：不同步指时间先后）。" }
+    ];
+
+    // ===== 马原·第四章章节测验（20题，2026-12-18 抓取自学习通 workId=59697116，满分100实证题库）=====
+    var MY_CH4 = [
+      { id: 885, sec: '第四章', tag: '资本主义萌芽', q: "资本主义的生产关系在西欧封建社会内部已开始孕育成长的时间大约为( )", opts: ["14世纪末15世纪初", "15世纪末16世纪初", "16世纪末17世纪初", "17世纪末18世纪初"], ans: 0, tip: "14世纪末15世纪初，资本主义生产关系在地中海沿岸的城市开始萌芽（《共产党宣言》：“14和15世纪，地中海沿岸的某些城市已稀疏地出现资本主义生产的最初萌芽”）。" },
+      { id: 886, sec: '第四章', tag: '工业革命', q: "以资本主义机器大工业代替以手工技术为基础的工场手工业的工业革命兴起于( )", opts: ["17世纪60年代", "18世纪60年代", "19世纪60年代", "16世纪60年代"], ans: 1, tip: "18世纪60年代以英国为先导的工业革命，用机器大工业代替工场手工业。" },
+      { id: 887, sec: '第四章', tag: '看不见的手', q: "提出价值规律是“一支看不见的手”是( )", opts: ["马克思", "亚当•斯密", "大卫•李嘉图", "威廉•佩蒂"], ans: 1, tip: "亚当·斯密《国富论》（1776）提出市场（价值规律）是一只“看不见的手”，自发调节经济。" },
+      { id: 888, sec: '第四章', tag: '商品交换', q: "商品经济中最经常、最大量、最普遍的经济行为是( )", opts: ["市场竞争关系", "商品交换关系", "劳动力买卖关系", "追求利润最大化"], ans: 1, tip: "商品经济以交换为目的，商品交换关系是最经常、最大量、最普遍的经济行为。" },
+      { id: 889, sec: '第四章', tag: '意识形态核心', q: "资产阶级意识形态的核心是( )", opts: ["文学、艺术和宗教", "道德、伦理", "政治思想和法律思想", "哲学、历史"], ans: 2, tip: "在意识形态诸形式中，政治思想和法律思想最直接、最集中地反映经济基础并服务于资产阶级统治，处于核心地位；若考“核心思想”则是利己主义，注意区分。" },
+      { id: 890, sec: '第四章', tag: '政党制度实质', q: "资本主义政党制度的实质是( )", opts: ["允许工人阶级及其政党参与国家政治生活", "允许马克思主义政党独立执政", "不受资本主义国家政权的资本主义性质制约", "资产阶级选择自己的国家管理者，实现其内部利益平衡的政治机制"], ans: 3, tip: "两党制/多党制的实质：资产阶级选择国家管理者、调节其内部利益平衡的政治机制（教材原文），不代表工人阶级利益。" },
+      { id: 891, sec: '第四章', tag: '劳动产品与商品', q: "劳动产品和商品的关系是( )", opts: ["劳动产品一定是商品", "商品一定是劳动产品", "劳动产品和商品都具有使用价值和价值", "两者都要经过交换才能进入消费领域"], ans: 1, tip: "商品是用来交换的劳动产品——商品一定是劳动产品，但劳动产品自给自足、不用于交换时不是商品；价值是商品特有的。" },
+      { id: 892, sec: '第四章', tag: '基本矛盾', q: "资本主义的基本矛盾是( )", opts: ["私人劳动与社会劳动之间的矛盾", "生产社会化与资本主义私人占有之间的矛盾", "剩余价值生产与剩余价值实现之间的矛盾", "生产与消费之间的矛盾"], ans: 1, tip: "资本主义基本矛盾：生产社会化与生产资料资本主义私人占有之间的矛盾；A“私人劳动与社会劳动的矛盾”是商品经济的基本矛盾，注意区分。" },
+      { id: 893, sec: '第四章', tag: '两大发现', q: "马克思一生最重要的理论发现是( )", opts: ["无产阶级革命和无产阶级专政学说", "社会主义和共产主义学说", "唯物史观和剩余价值学说", "关于无产阶级政党和无产阶级领袖的学说"], ans: 2, tip: "恩格斯《在马克思墓前的讲话》：马克思一生有两大发现——唯物史观和剩余价值学说。" },
+      { id: 894, sec: '第四章', tag: '经济形态', q: "社会经济的两种基本形态是( )", opts: ["商品经济和市场经济", "公有制经济和非公有制经济", "自然经济和商品经济", "计划经济和自然经济"], ans: 2, tip: "自然经济与商品经济是社会经济的两种基本形态；商品经济是市场经济存在的前提，但“商品经济与市场经济”不是两种基本形态。" },
+      { id: 895, sec: '第四章', tag: '生产资料', q: "生产资料是( )", opts: ["劳动资料与劳动工具之和", "劳动资料与劳动对象之和", "劳动对象与生产工具之和", "劳动对象与劳动工具之和"], ans: 1, tip: "生产资料=劳动资料（含生产工具）+劳动对象；A、D 混淆了劳动资料与劳动工具的从属关系（工具只是劳动资料的一部分）。" },
+      { id: 896, sec: '第四章', tag: '商品经济条件', q: "商品经济产生和存在的条件( )", opts: ["自然经济的存在和发展", "社会化大生产和资本主义私有制", "社会化大生产和社会主义公有制", "社会分工的出现以及生产资料和劳动产品属于不同所有者"], ans: 3, tip: "商品经济产生和存在的一般条件：社会分工+生产资料和劳动产品属于不同的所有者（教材原文）。" },
+      { id: 897, sec: '第四章', tag: '资本原始积累', q: "资本原始积累的实质( )", opts: ["资本家靠自身勤劳致富，兴办资本主义企业", "劳动者自愿脱离土地到城市做工，为资本家进行积累", "资本家用经济手段诱使农民脱离土地成为雇佣劳动者", "通过暴力手段迫使劳动者与生产资料分离，把大量财富集中在资本家手中"], ans: 3, tip: "“资本来到世间，从头到脚，每个毛孔都滴着血和肮脏的东西”——原始积累的实质是暴力手段（圈地运动、殖民掠夺等），不是勤劳致富。" },
+      { id: 898, sec: '第四章', tag: '使用价值考察', q: "马克思在研究商品时,之所以考察商品的使用价值,因为使用价值是( )", opts: ["人类生存、发展的物质条件", "构成财富的物质内容", "满足人们需要的物质实体", "商品交换价值的物质承担者"], ans: 3, tip: "政治经济学研究商品时关注使用价值，是因为它是交换价值（价值）的物质承担者（考研原题）。" },
+      { id: 899, sec: '第四章', tag: '商品本质因素', q: "商品的本质因素是( )", opts: ["使用价值", "交换价值", "价值", "使用价值和价值"], ans: 2, tip: "价值是商品的本质因素（社会属性，体现商品生产者之间的社会关系）；使用价值是自然属性，是商品与非商品的劳动产品所共有。" },
+      { id: 900, sec: '第四章', tag: '有用性前提', q: "马克思指出:“如果物没有用,那么其中包含的劳动也就没有用,不能算作劳动,因此不形成价值。”这段话说明( )", opts: ["价值的存在以物的有用性为前提", "价值的存在与物的有用性互为前提", "只要物是有用的,它就有价值", "物越是有用就越有价值"], ans: 0, tip: "物有用（使用价值）是价值形成的前提——价值的存在以物的有用性为前提；但有用的物未必有价值（如空气），B“互为前提”、C“就有价值”均错。" },
+      { id: 901, sec: '第四章', tag: '正常生产条件', q: "社会必要劳动时间是指在现在的社会正常条件下,在社会平均的熟练程度和劳动强度下制造某种使用价值所需要的劳动时间。这种“正常生产条件”是( )", opts: ["全社会各部门的平均技术装备水平", "全社会大多数部门的技术装备水平", "某一生产部门内部的先进技术装备水平", "某一生产部门内部的大多数产品已经达到的技术装备水平"], ans: 3, tip: "“正常生产条件”是同一生产部门内部大多数产品的生产条件（不是全社会平均，也不是最先进水平）。" },
+      { id: 902, sec: '第四章', tag: '生产资料价值', q: "在资本主义生产过程中,生产资料的价值( )", opts: ["是逐渐消失的", "能发生价值增殖", "借助于具体劳动转移到新产品中去", "借助于抽象劳动而再生产出来"], ans: 2, tip: "工人的具体劳动转移生产资料的价值（不变资本 c）；抽象劳动创造新价值并包含剩余价值（可变资本 v）——劳动二重性的体现。" },
+      { id: 903, sec: '第四章', tag: '劳动二重性枢纽', q: "理解马克思主义政治经济学的枢纽是( )", opts: ["剩余价值学说", "生产价格理论", "劳动二重性理论", "劳动力商品理论"], ans: 2, tip: "马克思：劳动二重性（具体劳动/抽象劳动）学说是“理解政治经济学的枢纽”，为剩余价值论奠定了基础。" },
+      { id: 904, sec: '第四章', tag: '劳动力商品特征', q: "劳动力商品与其他商品不同的最根本特征是( )", opts: ["劳动力存在于人的身体之内", "劳动力在一定条件下可以转化为商品", "劳动力使用价值是价值的源泉", "劳动力价值受历史道德因素影响"], ans: 2, tip: "劳动力商品的特殊性在于：其使用价值（劳动）本身是价值的源泉，能创造出比自身价值更大的价值（剩余价值的来源）。" }
+    ];
+
+    MY_DL.forEach(function (b) { ALLQ[b.id] = b; });
+    MY_CH1.forEach(function (b) { ALLQ[b.id] = b; });
+    MY_CH2.forEach(function (b) { ALLQ[b.id] = b; });
+    MY_CH3.forEach(function (b) { ALLQ[b.id] = b; });
+    MY_CH4.forEach(function (b) { ALLQ[b.id] = b; });
+    // ===== 科目配置 =====
+    var SUBJECTS = {
+      my: {
+        name: '马克思主义基本原理', sub: '导论17 + 第一至四章127 题 = 144 题',
+        modules: [
+          { id: 'dl', name: '导论章节测验', bank: MY_DL, variants: [] },
+          { id: 'ch1', name: '第一章章节测验', bank: MY_CH1, variants: [] },
+          { id: 'ch2', name: '第二章章节测验', bank: MY_CH2, variants: [] },
+          { id: 'ch3', name: '第三章章节测验', bank: MY_CH3, variants: [] },
+          { id: 'ch4', name: '第四章章节测验', bank: MY_CH4, variants: [] }
+        ],
+        examAll: false, examCount: 20, examMs: 12 * 60 * 1000,
+        perQSec: 45, quickCount: 15,
+        examSub: '从当前板块抽 20 题，到时强制收卷',
+        quickSub: '碎片时间来一轮，保持手感',
+        practiceSub: '不限时，答完立即看解析与记忆点',
+        variantSub: '导论与四个章节串起来刷，查漏补缺',
+        subtitle: '导论 17 + 第一章 33 + 第二章 38 + 第三章 36 + 第四章 20 题（学习通章节测验题库）· 板块可选 · 每次乱序'
+      }
+    };
+    var curSub = 'my';
+    var curMod = 'all'; // 小板块：'all' 或某次作业的模块 id
+    function curCfg() { return SUBJECTS[curSub]; }
+    function curModObj() {
+      var c = curCfg();
+      if (!c.modules || curMod === 'all') return null;
+      for (var i = 0; i < c.modules.length; i++) if (c.modules[i].id === curMod) return c.modules[i];
+      return null;
+    }
+    function curBank() {
+      var c = curCfg();
+      if (c.modules) {
+        var m = curModObj();
+        if (m) return { bank: m.bank, variants: m.variants || [] };
+        var b = [], v = [];
+        c.modules.forEach(function (mm) { b = b.concat(mm.bank); v = v.concat(mm.variants || []); });
+        return { bank: b, variants: v };
+      }
+      return { bank: c.bank, variants: c.variants || [] };
+    }
+
+    // ===== 状态 =====
+    var run = null; // {queue, idx, mode, correct, wrongIds, wrongDetail, answeredMs, cur:{q, order, qStart, answered, timerId, lockAdvance}}
+
+    var $ = function (id) { return document.getElementById(id); };
+    var screens = { home: $('sq-home'), start: $('sq-start'), quiz: $('sq-quiz'), result: $('sq-result'), stats: $('sq-stats'), review: $('sq-review') };
+    function show(name) {
+      Object.keys(screens).forEach(function (k) { screens[k].hidden = (k !== name); });
+    }
+    function shuffle(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    function esc(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // ===== 持久化错题本（会话内恢复） =====
+    function loadState() {
+      try {
+        var st = window.zcode && window.zcode.widgetState;
+        var pc = st && st.privateContent;
+        if (pc) {
+          var ids = Array.isArray(pc.wrongIds) ? pc.wrongIds.filter(function (id) {
+            return Object.prototype.hasOwnProperty.call(ALLQ, id);
+          }) : [];
+          return { wrongIds: ids, stats: (pc.stats && typeof pc.stats === 'object') ? pc.stats : {}, subject: (typeof pc.subject === 'string') ? pc.subject : null };
+        }
+      } catch (e) {}
+      try {
+        var raw = localStorage.getItem('sq-quiz-state');
+        if (raw) {
+          var d = JSON.parse(raw);
+          var ids2 = Array.isArray(d.wrongIds) ? d.wrongIds.filter(function (id) {
+            return Object.prototype.hasOwnProperty.call(ALLQ, id);
+          }) : [];
+          return { wrongIds: ids2, stats: (d.stats && typeof d.stats === 'object') ? d.stats : {}, subject: (typeof d.subject === 'string') ? d.subject : null };
+        }
+      } catch (e) {}
+      return { wrongIds: [], stats: {}, subject: null };
+    }
+    function loadSaved() { return loadState().wrongIds; }
+    var LS0 = loadState();
+    var STATS = LS0.stats;
+    if (LS0.subject && SUBJECTS[LS0.subject]) curSub = LS0.subject;
+    function recordStat(qid, right) {
+      var s = STATS[qid];
+      if (!s) { s = STATS[qid] = [0, 0]; }
+      s[0]++;
+      if (right) s[1]++;
+    }
+    function saveState() {
+      try {
+        if (window.zcode && window.zcode.setWidgetState) {
+          var ids = (run && run.wrongAllTime) ? run.wrongAllTime : loadSaved();
+          window.zcode.setWidgetState({ privateContent: { wrongIds: ids, stats: STATS, subject: curSub } }).catch(function () {});
+        }
+      } catch (e) {}
+      try {
+        var ids2 = (run && run.wrongAllTime) ? run.wrongAllTime : loadSaved();
+        localStorage.setItem('sq-quiz-state', JSON.stringify({ wrongIds: ids2, stats: STATS, subject: curSub }));
+      } catch (e) {}
+    }
+    document.addEventListener('zcode:set_globals', function (ev) {
+      if (ev.detail && ev.detail.globals && ev.detail.globals.widgetState) {
+        renderStartButtons();
+      }
+    });
+
+    // ===== 开始页 =====
+    function subjectIds() {
+      var bk = curBank(); var s = {};
+      bk.bank.concat(bk.variants).forEach(function (q) { s[q.id] = 1; });
+      return s;
+    }
+    function savedForCurrent() {
+      var s = subjectIds();
+      return loadSaved().filter(function (id) { return s[id]; });
+    }
+    function renderStartButtons() {
+      var saved = savedForCurrent();
+      var btn = $('sq-btn-wrong');
+      if (saved.length > 0) {
+        btn.hidden = false;
+        btn.textContent = '错题歼灭（' + saved.length + ' 题 · 连刷到清零）';
+      } else {
+        btn.hidden = true;
+      }
+      var totA = 0;
+      Object.keys(STATS).forEach(function (qid) { totA += STATS[qid][0]; });
+      var foot = $('sq-home-foot');
+      if (foot) {
+        var wrongN = loadSaved().length;
+        foot.textContent = totA > 0 ? ('累计刷题 ' + totA + ' 次 · 错题本 ' + wrongN + ' 题') : ('今天是第 ' + (totA + 1) + ' 题开始的好日子 · 刷起来');
+      }
+    }
+    var TOTAL_MS = 8 * 60 * 1000; // 全真模式总时长（开始一局时按科目刷新）
+    function startRun(mode, list) {
+      run = {
+        mode: mode, // 'full' 全真总计时 | 'exam' 单题计时 | 'practice' 练习
+        base: list,
+        queue: shuffle(list),
+        idx: 0,
+        correct: 0,
+        wrongIds: [],
+        wrongDetail: [],
+        answeredMs: 0,
+        answeredCount: 0,
+        startAt: Date.now(),
+        totalTimerId: null,
+        done: false
+      };
+      var cfg = curCfg();
+      LIMIT = cfg.perQSec;
+      TOTAL_MS = cfg.examMs;
+      show('quiz');
+      renderQuestion();
+      if (mode === 'full') startTotalTimer();
+    }
+    function renderSubject() {
+      var box = $('sq-subjects'); box.innerHTML = '';
+      Object.keys(SUBJECTS).forEach(function (k) {
+        var s = SUBJECTS[k];
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn' + (k === curSub ? ' active' : '');
+        var total = 0;
+        if (s.modules) { s.modules.forEach(function (mm) { total += mm.bank.length + (mm.variants || []).length; }); }
+        else { total = s.bank.length + (s.variants || []).length; }
+        b.innerHTML = '<span class="sq-home-main"><span class="sq-home-name">' + esc(s.name) + '</span><span class="sq-sub-name-sub">' + esc(s.sub) + '</span></span><span class="sq-home-side"><span class="sq-sub-name-sub">' + total + ' 题</span><span class="sq-home-chev">›</span></span>';
+        b.addEventListener('click', function () { curSub = k; curMod = 'all'; renderSubject(); show('start'); window.scrollTo(0, 0); });
+        box.appendChild(b);
+      });
+    var c = curCfg(), bk = curBank();
+      $('sq-h2').textContent = c.name + ' · 刷题模拟';
+      var mbox = $('sq-modules');
+      if (c.modules) {
+        mbox.hidden = false; mbox.innerHTML = '';
+        var mk = document.createElement('button');
+        mk.type = 'button';
+        mk.className = 'btn' + (curMod === 'all' ? ' active' : '');
+        var totB = 0, totV = 0;
+        c.modules.forEach(function (mm) { totB += mm.bank.length; totV += (mm.variants || []).length; });
+        mk.innerHTML = '<span>全部作业</span><span class="sq-sub-name-sub">' + totB + ' 题 + ' + totV + ' 变式</span>';
+        mk.addEventListener('click', function () { curMod = 'all'; renderSubject(); });
+        mbox.appendChild(mk);
+        c.modules.forEach(function (mm) {
+          var mb = document.createElement('button');
+          mb.type = 'button';
+          mb.className = 'btn' + (curMod === mm.id ? ' active' : '');
+          mb.innerHTML = '<span>' + esc(mm.name) + '</span><span class="sq-sub-name-sub">' + mm.bank.length + ' 题 + ' + (mm.variants || []).length + ' 变式</span>';
+          mb.addEventListener('click', function () { curMod = mm.id; renderSubject(); });
+          mbox.appendChild(mb);
+        });
+        var min = Math.round(c.examMs / 60000);
+        $('sq-exam-main').textContent = (c.examAll ? '全真模拟 · ' + bk.bank.length + ' 题 / ' + min + ' 分钟' : '全真模拟 · 抽 ' + c.examCount + ' 题 / ' + min + ' 分钟');
+        $('sq-exam-sub').textContent = c.examSub;
+        $('sq-quick-main').textContent = '单题计时快刷 · ' + c.quickCount + ' 题 × ' + c.perQSec + ' 秒';
+        $('sq-quick-sub').textContent = c.quickSub;
+        $('sq-practice-main').textContent = '练习模式 · ' + bk.bank.length + ' 题';
+        $('sq-practice-sub').textContent = c.practiceSub;
+        $('sq-variant-main').textContent = '变式专练 · ' + (bk.bank.length + bk.variants.length) + ' 题全覆盖';
+        $('sq-variant-sub').textContent = c.variantSub;
+      } else {
+        mbox.hidden = true;
+        $('sq-exam-main').textContent = c.examMain; $('sq-exam-sub').textContent = c.examSub;
+        $('sq-quick-main').textContent = c.quickMain; $('sq-quick-sub').textContent = c.quickSub;
+        $('sq-practice-main').textContent = c.practiceMain; $('sq-practice-sub').textContent = c.practiceSub;
+        $('sq-variant-main').textContent = c.variantMain; $('sq-variant-sub').textContent = c.variantSub;
+      }
+      renderStartButtons();
+    }
+    $('sq-btn-exam').addEventListener('click', function () { var c = curCfg(), b = curBank(); startRun('full', c.examAll ? b.bank : shuffle(b.bank).slice(0, c.examCount)); });
+    $('sq-btn-quick').addEventListener('click', function () { var c = curCfg(), b = curBank(); startRun('exam', shuffle(b.bank).slice(0, c.quickCount)); });
+    $('sq-btn-practice').addEventListener('click', function () { startRun('practice', curBank().bank); });
+    $('sq-btn-variant').addEventListener('click', function () { var b = curBank(); startRun('practice', b.bank.concat(b.variants)); });
+    $('sq-btn-wrong').addEventListener('click', function () {
+      var list = savedForCurrent().map(function (id) { return ALLQ[id]; }).filter(Boolean);
+      if (list.length) startDrill(list);
+    });
+    $('sq-btn-review').addEventListener('click', function () { renderReview(''); show('review'); });
+    $('sq-btn-stats').addEventListener('click', function () { renderStats(); show('stats'); });
+    $('sq-stats-back').addEventListener('click', goHome);
+    $('sq-review-back').addEventListener('click', goHome);
+    $('sq-btn-back').addEventListener('click', function () { show('home'); window.scrollTo(0, 0); });
+    $('sq-review-search').addEventListener('input', function () { renderReview(this.value); });
+    $('sq-review-expand').addEventListener('click', function () { setReviewOpen(true); });
+    $('sq-review-collapse').addEventListener('click', function () { setReviewOpen(false); });
+
+    // ===== 答题 =====
+    function renderQuestion() {
+      var item = run.queue[run.idx];
+      var order = shuffle(item.opts.map(function (_, i) { return i; }));
+      run.cur = { q: item, order: order, qStart: Date.now(), answered: false, timerId: null, advanceId: null };
+
+      $('sq-progress').textContent = (run.mode === 'drill')
+        ? '剩余 ' + (run.queue.length - run.idx) + ' 题'
+        : '第 ' + (run.idx + 1) + '/' + run.queue.length + ' 题';
+      $('sq-tag').textContent = item.tag;
+      $('sq-live-score').textContent = String(run.correct);
+      $('sq-question').textContent = item.q;
+
+      var box = $('sq-options');
+      box.innerHTML = '';
+      order.forEach(function (origIdx, dispIdx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sq-optcard';
+        b.innerHTML = '<span class="opt-key">' + 'ABCD'[dispIdx] + '</span><span class="opt-text">' + esc(item.opts[origIdx]) + '</span>';
+        b.addEventListener('click', function () { answer(dispIdx); });
+        box.appendChild(b);
+      });
+
+      $('sq-feedback-wrap').innerHTML = '';
+      $('sq-btn-next').hidden = true;
+
+      var perQ = (run.mode === 'exam');
+      $('sq-timer-wrap').style.display = perQ ? 'flex' : 'none';
+      $('sq-total-wrap').style.display = (run.mode === 'full') ? 'flex' : 'none';
+      if (perQ) startTimer();
+    }
+
+    function startTimer() {
+      var role = $('sq-timer-role'), bar = $('sq-timer-bar'), num = $('sq-timer-num');
+      var end = Date.now() + LIMIT * 1000;
+      function tick() {
+        if (!run.cur || run.cur.answered) return;
+        var left = (end - Date.now()) / 1000;
+        if (left <= 0) { num.textContent = '0'; num.classList.add('low'); bar.style.width = '0%'; onTimeout(); return; }
+        num.textContent = String(Math.ceil(left));
+        num.classList.toggle('low', left <= 5);
+        bar.style.width = (left / LIMIT * 100) + '%';
+        role.setAttribute('aria-valuenow', String(Math.ceil(left)));
+        run.cur.timerId = setTimeout(tick, 100);
+      }
+      tick();
+    }
+
+    function lockOptions(pickedIdx) {
+      var btns = $('sq-options').querySelectorAll('.sq-optcard');
+      var cur = run.cur;
+      btns.forEach(function (b, i) {
+        b.disabled = true;
+        if (cur.order[i] === cur.q.ans) b.classList.add('is-correct');
+      });
+      if (typeof pickedIdx === 'number' && cur.order[pickedIdx] !== cur.q.ans) {
+        btns[pickedIdx].classList.add('is-wrong');
+      }
+    }
+
+    function answer(dispIdx) {
+      var cur = run.cur;
+      if (!cur || cur.answered) return;
+      cur.answered = true;
+      if (cur.timerId) { clearTimeout(cur.timerId); cur.timerId = null; }
+      var right = (cur.order[dispIdx] === cur.q.ans);
+      var ms = Date.now() - cur.qStart;
+      run.answeredMs += ms;
+      run.answeredCount++;
+      lockOptions(dispIdx);
+
+      if (right) {
+        run.correct++;
+        $('sq-live-score').textContent = String(run.correct);
+      } else if (run.mode === 'drill') {
+        run.queue.push(cur.q);
+        if (!run.wrongDetail.some(function (w) { return w.id === cur.q.id; })) {
+          recordWrong(cur.q, cur.q.opts[cur.order[dispIdx]]);
+        }
+      } else {
+        recordWrong(cur.q, cur.q.opts[cur.order[dispIdx]]);
+      }
+      if (run.mode === 'drill' && right) run.drillCleared.push(cur.q.id);
+      recordStat(cur.q.id, right);
+      saveState();
+      showFeedback(right, null);
+
+      if (run.mode === 'full') {
+        cur.advanceId = setTimeout(next, 700);
+      } else if (run.mode === 'exam') {
+        cur.advanceId = setTimeout(next, 1500);
+      } else if (run.mode === 'drill') {
+        cur.advanceId = setTimeout(next, 1100);
+      } else {
+        $('sq-btn-next').hidden = false;
+        $('sq-btn-next').focus();
+      }
+    }
+
+    function onTimeout() {
+      var cur = run.cur;
+      if (!cur || cur.answered) return;
+      cur.answered = true;
+      run.answeredMs += Date.now() - cur.qStart;
+      run.answeredCount++;
+      lockOptions(null);
+      recordWrong(cur.q, null);
+      recordStat(cur.q.id, false);
+      saveState();
+      showFeedback(false, '超时未答');
+      cur.advanceId = setTimeout(next, 1500);
+    }
+
+    function recordWrong(q, picked) {
+      run.wrongIds.push(q.id);
+      run.wrongDetail.push({ id: q.id, tag: q.tag, q: q.q, picked: picked, ansText: q.opts[q.ans], tip: q.tip });
+      if (!run.wrongAllTime) run.wrongAllTime = loadSaved();
+      if (run.wrongAllTime.indexOf(q.id) === -1) run.wrongAllTime.push(q.id);
+      saveState();
+    }
+
+    function showFeedback(right, prefix) {
+      var head = prefix ? prefix + ' · ' : '';
+      var html;
+      if (right) {
+        html = '<div class="sq-feedback ok"><span class="sq-fb-ico">✓</span><div><strong>答对了</strong><div class="text-small sq-subtitle" style="margin-top:2px;">' + esc(run.cur.q.tip) + '</div></div></div>';
+      } else {
+        html = '<div class="sq-feedback bad"><span class="sq-fb-ico">✕</span><div><strong>' + head + '正确答案：' + esc(run.cur.q.opts[run.cur.q.ans]) + '</strong><div class="text-small sq-subtitle" style="margin-top:2px;">' + esc(run.cur.q.tip) + '</div></div></div>';
+      }
+      $('sq-feedback-wrap').innerHTML = html;
+    }
+
+    function next() {
+      if (!run) return;
+      var cur = run.cur;
+      if (cur && cur.advanceId) { clearTimeout(cur.advanceId); cur.advanceId = null; }
+      if (run.idx + 1 >= run.queue.length) { finish(); return; }
+      run.idx++;
+      renderQuestion();
+    }
+    $('sq-btn-next').addEventListener('click', next);
+
+    // ===== 全真模式：8 分钟总计时，到时强制收卷 =====
+    function fmtClock(ms) {
+      var s = Math.max(0, Math.ceil(ms / 1000));
+      var m = Math.floor(s / 60), r = s % 60;
+      return m + ':' + (r < 10 ? '0' : '') + r;
+    }
+    function startTotalTimer() {
+      var end = Date.now() + TOTAL_MS;
+      function tick() {
+        if (!run || run.done) return;
+        var leftMs = end - Date.now();
+        var num = $('sq-total-num'), bar = $('sq-total-bar'), role = $('sq-total-role');
+        if (leftMs <= 0) {
+          num.textContent = '0:00'; num.classList.add('low'); bar.style.width = '0%';
+          forceFinish(); return;
+        }
+        num.textContent = fmtClock(leftMs);
+        num.classList.toggle('low', leftMs <= 60000);
+        bar.style.width = (leftMs / TOTAL_MS * 100) + '%';
+        role.setAttribute('aria-valuenow', String(Math.ceil(leftMs / 1000)));
+        run.totalTimerId = setTimeout(tick, 200);
+      }
+      tick();
+    }
+    function forceFinish() {
+      if (!run || run.done) return;
+      if (run.cur) {
+        if (run.cur.advanceId) { clearTimeout(run.cur.advanceId); run.cur.advanceId = null; }
+        if (run.cur.timerId) { clearTimeout(run.cur.timerId); run.cur.timerId = null; }
+        if (!run.cur.answered) { run.cur.answered = true; recordWrong(run.cur.q, null); }
+      }
+      for (var i = run.idx + 1; i < run.queue.length; i++) recordWrong(run.queue[i], null);
+      finish();
+    }
+
+    // ===== 结算 =====
+    function finish() {
+      if (run.done) return;
+      run.done = true;
+      if (run.totalTimerId) { clearTimeout(run.totalTimerId); run.totalTimerId = null; }
+      if (run.cur && run.cur.timerId) { clearTimeout(run.cur.timerId); run.cur.timerId = null; }
+      var total = (run.mode === 'drill') ? run.base.length : run.queue.length;
+      var score = (run.mode === 'drill') ? run.drillCleared.length : run.correct;
+      var wrongN = total - score;
+      var avg = run.answeredCount ? (run.answeredMs / run.answeredCount / 1000) : 0;
+
+      // 累计错题本（含本场之前存的）
+      var ids = run.wrongIds.slice();
+      loadSaved().forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+      if (run.mode === 'drill') {
+        run.drillCleared.forEach(function (id) {
+          var i = ids.indexOf(id);
+          if (i >= 0) ids.splice(i, 1);
+        });
+        var pickedMap = {};
+        run.wrongDetail.forEach(function (w) { pickedMap[w.id] = w.picked; });
+        run.wrongDetail = run.base.filter(function (q) {
+          return run.drillCleared.indexOf(q.id) < 0;
+        }).map(function (q) {
+          return { id: q.id, tag: q.tag, q: q.q, picked: pickedMap[q.id] || null, ansText: q.opts[q.ans], tip: q.tip };
+        });
+      }
+      run.wrongAllTime = ids;
+      saveState();
+
+      $('sq-score').textContent = String(score);
+      $('sq-total').textContent = String(total);
+      var modeName = run.mode === 'full' ? '全真模式' : (run.mode === 'exam' ? '单题计时' : (run.mode === 'drill' ? '错题歼灭' : '练习模式'));
+      var usedSec = Math.round((Date.now() - run.startAt) / 1000);
+      var usedStr = Math.floor(usedSec / 60) + ':' + (usedSec % 60 < 10 ? '0' : '') + (usedSec % 60);
+      var pct = total ? Math.round(score / total * 100) : 0;
+      var acc = $('sq-acc');
+      acc.textContent = '正确率 ' + pct + '%' + (wrongN === 0 ? (run.mode === 'drill' ? ' · 错题全部歼灭！' : ' · 全对，漂亮！') : '');
+      acc.className = 'sq-acc ' + (pct >= 80 ? 'good' : (pct >= 60 ? 'mid' : 'bad'));
+      $('sq-result-chips').innerHTML =
+        '<span class="sq-chip">' + modeName + '</span>' +
+        '<span class="sq-chip">用时 ' + usedStr + '</span>' +
+        '<span class="sq-chip">平均 ' + avg.toFixed(1) + ' 秒/题</span>' +
+        (run.mode === 'drill' ? '<span class="sq-chip">清零 ' + score + '/' + total + '</span>' : '') +
+        (wrongN === 0 ? '' : '<span class="sq-chip">错/未答 ' + wrongN + ' 题</span>');
+
+      var list = $('sq-wrong-list');
+      if (run.wrongDetail.length === 0) {
+        $('sq-wrong-card').hidden = true;
+      } else {
+        $('sq-wrong-card').hidden = false;
+        $('sq-wrong-count').textContent = String(run.wrongDetail.length);
+        list.innerHTML = run.wrongDetail.map(function (w) {
+          return '<div class="sq-wrong-item">' +
+            '<div class="text-small sq-subtitle">' + esc(w.tag) + '</div>' +
+            '<div style="margin:2px 0 4px;">' + esc(w.q) + '</div>' +
+            '<div class="text-small"><span class="sq-ok-ico">✓</span> <strong>' + esc(w.ansText) + '</strong></div>' +
+            (w.picked ? '<div class="text-small sq-subtitle"><span class="sq-bad-ico">✗</span> 你选了：' + esc(w.picked) + '</div>' : '<div class="text-small sq-subtitle"><span class="sq-bad-ico">✗</span> 未作答（超时）</div>') +
+            '<div class="text-small" style="margin-top:2px;">' + esc(w.tip) + '</div>' +
+            '</div>';
+        }).join('');
+      }
+
+      var b2 = $('sq-btn-wrong2');
+      if (ids.length > 0) {
+        b2.hidden = false;
+        b2.textContent = '错题歼灭（' + ids.length + ' 题）';
+      } else {
+        b2.hidden = true;
+      }
+      show('result');
+    }
+
+    $('sq-btn-again').addEventListener('click', function () {
+      if (run.mode === 'drill') {
+        startDrill(run.wrongAllTime.map(function (id) { return ALLQ[id]; }).filter(Boolean));
+      } else {
+        startRun(run.mode, run.base);
+      }
+    });
+    $('sq-btn-wrong2').addEventListener('click', function () {
+      var s = subjectIds();
+      var ids = (run.wrongAllTime || loadSaved()).filter(function (id) { return s[id]; });
+      var list = ids.map(function (id) { return ALLQ[id]; }).filter(Boolean);
+      if (list.length) startDrill(list);
+    });
+    function goHome() {
+      if (run) {
+        if (run.cur) {
+          if (run.cur.timerId) { clearTimeout(run.cur.timerId); run.cur.timerId = null; }
+          if (run.cur.advanceId) { clearTimeout(run.cur.advanceId); run.cur.advanceId = null; }
+        }
+        if (run.totalTimerId) { clearTimeout(run.totalTimerId); run.totalTimerId = null; }
+        run.done = true;
+      }
+      run = null;
+      renderStartButtons();
+      show('start');
+      window.scrollTo(0, 0);
+    }
+    $('sq-btn-exit').addEventListener('click', function () {
+      if (run && !run.done) {
+        if (!window.confirm('确定要退出本次刷题吗？未完成的进度将丢失。')) return;
+      }
+      goHome();
+    });
+    $('sq-btn-home').addEventListener('click', goHome);
+    window.sqHandleBack = function () {
+      if (!screens.quiz.hidden || !screens.result.hidden) {
+        if (run && !run.done) {
+          if (!window.confirm('确定要退出本次刷题吗？未完成的进度将丢失。')) return true;
+        }
+        goHome();
+        return true;
+      }
+      if (!screens.stats.hidden || !screens.review.hidden) { goHome(); return true; }
+      if (!screens.start.hidden) { return false; }
+      return false;
+    };
+
+    // ===== 错题歼灭：错题连刷，答错重新入队，答对清零 =====
+    function startDrill(list) {
+      run = {
+        mode: 'drill',
+        base: list.slice(),
+        queue: shuffle(list),
+        idx: 0,
+        correct: 0,
+        wrongIds: [],
+        wrongDetail: [],
+        drillCleared: [],
+        answeredMs: 0,
+        answeredCount: 0,
+        startAt: Date.now(),
+        totalTimerId: null,
+        done: false
+      };
+      show('quiz');
+      renderQuestion();
+    }
+
+    // ===== 战况统计：薄弱知识点排行，点击专项直刷 =====
+    function renderStats() {
+      var body = $('sq-stats-body');
+      var c = curCfg();
+      var sids = subjectIds();
+      var tags = {}, totalA = 0, totalC = 0;
+      Object.keys(STATS).forEach(function (qid) {
+        var q = ALLQ[qid];
+        if (!q || !sids[qid]) return;
+        var s = STATS[qid];
+        totalA += s[0]; totalC += s[1];
+        var t = tags[q.tag] || (tags[q.tag] = [0, 0]);
+        t[0] += s[0]; t[1] += s[1];
+      });
+      if (totalA === 0) {
+        body.innerHTML = '<div class="text-small sq-subtitle">科目：' + esc(c.name) + '</div><div class="sq-subtitle" style="margin-top:10px;">这门课还没有答题记录——先去刷一轮，回来就能看到薄弱知识点排行。</div>';
+        return;
+      }
+      var pct = Math.round(totalC / totalA * 100);
+      var rows = Object.keys(tags).map(function (tag) {
+        return { tag: tag, a: tags[tag][0], c: tags[tag][1] };
+      }).sort(function (x, y) { return (x.c / x.a) - (y.c / y.a) || y.a - x.a; });
+      var html = '<div class="text-small sq-subtitle" style="margin-bottom:8px;">科目：' + esc(c.name) + '</div>' +
+        '<div class="sq-stat-top">' +
+        '<div class="sq-stat-cell"><div class="text-small sq-subtitle">累计作答</div><div class="sq-stat-val">' + totalA + ' 次</div></div>' +
+        '<div class="sq-stat-cell"><div class="text-small sq-subtitle">总正确率</div><div class="sq-stat-val">' + pct + '%</div></div>' +
+        '</div>' +
+        '<div class="text-small sq-subtitle" style="margin-top:10px;">薄弱在前，点击知识点直接专项刷 · <span style="color:var(--red)">红 &lt;60%</span> / 60–79% / <span style="color:var(--green)">绿 ≥80%</span></div>';
+      rows.forEach(function (r, i) {
+        var p = Math.round(r.c / r.a * 100);
+        var barCls = (p < 60) ? ' sq-bar-weak' : ((p >= 80) ? ' sq-bar-ok' : '');
+        html += '<button type="button" class="btn sq-stat-row" data-tag="' + esc(r.tag) + '">' +
+          '<span class="sq-stat-rank">' + (i + 1) + '</span>' +
+          '<span class="sq-stat-name">' + esc(r.tag) + '</span>' +
+          '<span class="progress sq-stat-bar' + barCls + '"><span class="progress-bar" style="width:' + p + '%"></span></span>' +
+          '<span class="tabular-nums text-small" style="flex:none; min-width:3em; text-align:right;">' + p + '%</span>' +
+          '<span class="text-small sq-subtitle" style="flex:none;">' + r.a + ' 次</span></button>';
+      });
+      body.innerHTML = html;
+      body.querySelectorAll('.sq-stat-row').forEach(function (b) {
+        b.addEventListener('click', function () { startTagPractice(b.getAttribute('data-tag')); });
+      });
+    }
+    function startTagPractice(tag) {
+      var list = [];
+      Object.keys(SUBJECTS).forEach(function (k) {
+        var s = SUBJECTS[k];
+        if (s.modules) { s.modules.forEach(function (mm) { list = list.concat(mm.bank, mm.variants || []); }); }
+        else { list = list.concat(s.bank, s.variants); }
+      });
+      list = list.filter(function (q) { return q.tag === tag; });
+      if (list.length) startRun('practice', list);
+    }
+
+    // ===== 背题速览：题干点击展开答案与记忆点，支持搜索 =====
+    function renderReview(keyword) {
+      var kw = (keyword || '').trim().toLowerCase();
+      var bk0 = curBank();
+      var all = bk0.bank.concat(bk0.variants);
+      var list = all.filter(function (q) {
+        if (!kw) return true;
+        var hay = (q.q + ' ' + q.tag + ' ' + q.opts[q.ans] + ' ' + q.tip).toLowerCase();
+        return hay.indexOf(kw) >= 0;
+      });
+      var meta = kw ? ('匹配 ' + list.length + ' / ' + all.length + ' 题') : ('共 ' + all.length + ' 题 · 点击题干展开答案');
+      var html = '<div class="sq-rev-meta"><span class="text-small sq-subtitle">' + meta + '</span></div>';
+      list.forEach(function (q) {
+        var num = all.indexOf(q) + 1;
+        html += '<details class="sq-rev-item"><summary>' +
+          '<span class="sq-rev-chev">▶</span>' +
+          '<span class="sq-rev-num">' + num + '</span>' +
+          '<span class="sq-rev-q"><span class="sq-chip">' + esc(q.tag) + '</span> ' + esc(q.q) + '</span></summary>' +
+          '<div class="sq-rev-body"><div><span class="sq-ok-ico">✓</span> <strong>' + esc(q.opts[q.ans]) + '</strong></div>' +
+          '<div class="text-small sq-subtitle" style="margin-top:4px;">' + esc(q.tip) + '</div></div></details>';
+      });
+      if (!list.length) html += '<div class="sq-subtitle" style="margin-top:8px;">没有匹配的题目，换个关键词试试。</div>';
+      $('sq-review-list').innerHTML = html;
+    }
+    function setReviewOpen(open) {
+      $('sq-review-list').querySelectorAll('details').forEach(function (d) { d.open = open; });
+    }
+
+    // ===== 键盘 =====
+    document.addEventListener('keydown', function (ev) {
+      if (!run || screens.quiz.hidden) return;
+      var cur = run.cur;
+      if (!cur) return;
+      var k = ev.key;
+      if (!cur.answered) {
+        var map = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+        var kl = k.toLowerCase();
+        if (kl in map) {
+          var btns = $('sq-options').querySelectorAll('.sq-optcard');
+          if (btns[map[kl]] && !btns[map[kl]].disabled) answer(map[kl]);
+          ev.preventDefault();
+        }
+      } else {
+        if (k === 'Enter' || k === ' ') { next(); ev.preventDefault(); }
+      }
+    });
+
+    renderSubject();
+    renderStartButtons();
+    show('start');
+    window.scrollTo(0, 0);
+  })();
+  </script>
+</div>
+
+</body>
+</html>
