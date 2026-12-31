@@ -80,25 +80,29 @@
     #servlet-quiz-app [hidden] { display: none !important; }
     #servlet-quiz-app .sq-title { font-weight: 500; margin-bottom: 4px; }
     #servlet-quiz-app .sq-subtitle { color: var(--muted-foreground); }
-    #servlet-quiz-app .sq-options { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 20px; }
-    /* 答题页纵向弹性布局：题卡在上，选项推到屏幕中下部 */
-    #servlet-quiz-app #sq-quiz { display: flex; flex-direction: column; min-height: 76vh; min-height: calc(100dvh - 130px); }
-    #servlet-quiz-app .sq-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    #servlet-quiz-app .sq-topbar-title { font-weight: 500; }
+    #servlet-quiz-app .sq-options { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    #servlet-quiz-app #sq-quiz { display: flex; flex-direction: column; font-size: 17px; }
+    #servlet-quiz-app #sq-quiz .text-small,
+    #servlet-quiz-app #sq-quiz .viz-badge { font-size: 14px; }
+    #servlet-quiz-app #sq-quiz .sq-exit { min-height: 40px; font-size: 14px; }
+    #servlet-quiz-app #sq-btn-next { min-height: 44px; padding: 6px 18px; }
+    #servlet-quiz-app .sq-feedback-tip { margin-top: 4px; font-size: 16px; line-height: 1.55; }
+    #servlet-quiz-app .sq-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    #servlet-quiz-app .sq-topbar-title { font-size: 1.1em; font-weight: 500; }
     #servlet-quiz-app .sq-timeline { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
     #servlet-quiz-app .sq-qhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     #servlet-quiz-app .sq-optcard {
-      display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left;
+      display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left;
       border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--foreground);
-      padding: 12px 14px; font: inherit; cursor: pointer; min-height: 48px; line-height: 1.45; white-space: normal;
+      padding: 13px 14px; font: inherit; cursor: pointer; min-height: 54px; line-height: 1.45; white-space: normal;
     }
     #servlet-quiz-app .sq-optcard:hover { border-color: var(--muted-foreground); }
     #servlet-quiz-app .sq-optcard:disabled { cursor: default; }
     #servlet-quiz-app .sq-optcard:disabled:not(.is-correct):not(.is-wrong) { opacity: .55; }
     #servlet-quiz-app .sq-optcard.is-correct { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
     #servlet-quiz-app .sq-optcard.is-wrong { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
-    #servlet-quiz-app .opt-key { flex: none; width: 26px; height: 26px; margin-top: 1px; border-radius: 999px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted-foreground); }
-    #servlet-quiz-app .opt-text { flex: 1; }
+    #servlet-quiz-app .opt-key { flex: none; width: 1.55em; height: 1.55em; border-radius: 999px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: .9em; color: var(--muted-foreground); }
+    #servlet-quiz-app .opt-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     #servlet-quiz-app .sq-optcard.is-correct .opt-key { border-color: var(--green); color: var(--green); }
     #servlet-quiz-app .sq-optcard.is-wrong .opt-key { border-color: var(--red); color: var(--red); }
     /* 选项状态色由 .sq-optcard 规则提供 */
@@ -130,19 +134,17 @@
     #servlet-quiz-app .sq-acc.bad { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
     #servlet-quiz-app .sq-ok-ico { color: var(--green); }
     #servlet-quiz-app .sq-bad-ico { color: var(--red); }
-    #servlet-quiz-app #sq-question { font-size: 16px; }
+    #servlet-quiz-app #sq-question { font-size: 20px; overflow-wrap: anywhere; }
     /* ===== 触屏与窄屏适配 ===== */
     #servlet-quiz-app .btn { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
     #servlet-quiz-app .sq-cardpad { --sq-pad-x: 20px; --sq-pad-y: 20px; padding: var(--sq-pad-y) var(--sq-pad-x); }
     @media (pointer: coarse) {
-      #servlet-quiz-app .btn { min-height: 44px; }
-      #servlet-quiz-app .sq-optcard { min-height: 52px; }
+      #servlet-quiz-app .btn,
+      #servlet-quiz-app #sq-quiz .sq-exit { min-height: 44px; }
       #servlet-quiz-app .sq-timer-num { font-size: 22px; }
-      #servlet-quiz-app .sq-kbd-hint { display: none; }
     }
     @media (max-width: 480px) {
       #servlet-quiz-app .sq-cardpad { --sq-pad-x: 14px; --sq-pad-y: 16px; }
-      #servlet-quiz-app #sq-question { font-size: 16px; }
       #servlet-quiz-app .sq-result-actions .btn { flex: 1 1 100%; }
     }
     #servlet-quiz-app .sq-exit { min-height: 34px; padding: 2px 10px; font-size: 12px; }
@@ -191,6 +193,36 @@
     #servlet-quiz-app .sq-start-btns .btn { width: 100%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-height: 58px; padding: 9px 16px; }
     #servlet-quiz-app .sq-btn-sub { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
     #servlet-quiz-app .btn-primary .sq-btn-sub { color: var(--primary-foreground); opacity: .75; }
+    #servlet-quiz-app .sq-start-label { display: none; }
+    @media (min-width: 900px) {
+      #servlet-quiz-app { max-width: min(88vw, 1120px); font-size: 17px; }
+      #servlet-quiz-app .sq-cardpad { --sq-pad-x: 28px; --sq-pad-y: 24px; }
+      #servlet-quiz-app .sq-title h2 { font-size: 30px; }
+      /* 起点只随窗口高度变，不随题干或解析高度变。 */
+      #servlet-quiz-app #sq-start { margin-top: clamp(12px, calc((100dvh - 540px) / 3), 150px); }
+      #servlet-quiz-app #sq-quiz { max-width: 1040px; margin: clamp(8px, calc((100dvh - 640px) / 3), 132px) auto 0; font-size: 21px; }
+      #servlet-quiz-app #sq-quiz .text-small,
+      #servlet-quiz-app #sq-quiz .viz-badge,
+      #servlet-quiz-app #sq-quiz .sq-exit { font-size: 16px; }
+      #servlet-quiz-app #sq-quiz .sq-timer-num { font-size: 24px; }
+      #servlet-quiz-app #sq-btn-next { min-height: 48px; }
+      #servlet-quiz-app #sq-start .sq-hero { flex-direction: row; text-align: left; gap: 14px; padding: 0 0 22px; }
+      #servlet-quiz-app #sq-start .sq-appicon { flex: none; width: 42px; height: 42px; border-radius: 12px; font-size: 23px; }
+      #servlet-quiz-app #sq-start .sq-backbar { display: none; }
+      #servlet-quiz-app .sq-start-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+      #servlet-quiz-app .sq-start-label { display: block; margin-bottom: 10px; font-size: 16px; }
+      #servlet-quiz-app .sq-modules-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 0; }
+      #servlet-quiz-app .sq-modules-wrap .btn { min-height: 68px; }
+      #servlet-quiz-app .sq-start-btns { margin-top: 0; }
+      #servlet-quiz-app .sq-start-btns .btn { min-height: 68px; padding: 10px 16px; }
+      #servlet-quiz-app #sq-start .sq-tools { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 10px; }
+      #servlet-quiz-app #sq-question { font-size: 26px; }
+      #servlet-quiz-app .sq-optcard { padding: 14px 18px; min-height: 62px; }
+      #servlet-quiz-app .sq-modules-wrap .sq-sub-name-sub,
+      #servlet-quiz-app .sq-btn-sub,
+      #servlet-quiz-app .text-small { font-size: 14px; }
+      #servlet-quiz-app .sq-feedback-tip { font-size: 18px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       #servlet-quiz-app * { transition: none !important; animation: none !important; }
     }
@@ -213,13 +245,22 @@
       <div class="sq-appicon" aria-hidden="true">✓</div>
       <div class="sq-title"><h2 style="margin:0;" id="sq-h2">刷题模拟</h2></div>
     </div>
-    <div class="sq-subjects sq-modules-wrap" id="sq-modules" hidden></div>
-    <div class="sq-start-btns">
-      <button type="button" class="btn btn-primary" id="sq-btn-exam"><span id="sq-exam-main">全真模拟 · 33 题 / 8 分钟</span><span class="sq-btn-sub" id="sq-exam-sub">到时强制收卷，还原真实考场压力</span></button>
-      <button type="button" class="btn" id="sq-btn-quick"><span id="sq-quick-main">单题计时快刷 · 15 题 × 15 秒</span><span class="sq-btn-sub" id="sq-quick-sub">碎片时间来一轮，保持手感</span></button>
-      <button type="button" class="btn" id="sq-btn-practice"><span id="sq-practice-main">练习模式 · 核心 33 题</span><span class="sq-btn-sub" id="sq-practice-sub">不限时，答完立即看解析与记忆点</span></button>
-      <button type="button" class="btn" id="sq-btn-variant"><span id="sq-variant-main">变式专练 · 61 题全覆盖</span><span class="sq-btn-sub" id="sq-variant-sub">每个考点的子知识点全部兜底</span></button>
-      <button type="button" class="btn" id="sq-btn-wrong" hidden></button>
+    <div class="sq-start-grid">
+      <div>
+        <h3 class="sq-start-label">选择章节</h3>
+        <div class="sq-subjects sq-modules-wrap" id="sq-modules" hidden></div>
+      </div>
+      <div>
+        <h3 class="sq-start-label">刷题模式</h3>
+        <div class="sq-start-btns">
+          <button type="button" class="btn btn-primary" id="sq-btn-resume" hidden><span>继续上次练习</span><span class="sq-btn-sub" id="sq-resume-sub"></span></button>
+          <button type="button" class="btn btn-primary" id="sq-btn-exam"><span id="sq-exam-main">限时模拟</span><span class="sq-btn-sub" id="sq-exam-sub">答后立即反馈，到时自动交卷</span></button>
+          <button type="button" class="btn" id="sq-btn-quick"><span id="sq-quick-main">单题计时快刷 · 15 题 × 15 秒</span><span class="sq-btn-sub" id="sq-quick-sub">碎片时间来一轮，保持手感</span></button>
+          <button type="button" class="btn" id="sq-btn-practice"><span id="sq-practice-main">练习模式 · 核心 33 题</span><span class="sq-btn-sub" id="sq-practice-sub">不限时，答完立即看解析与记忆点</span></button>
+          <button type="button" class="btn" id="sq-btn-variant"><span id="sq-variant-main">变式专练 · 61 题全覆盖</span><span class="sq-btn-sub" id="sq-variant-sub">每个考点的子知识点全部兜底</span></button>
+          <button type="button" class="btn" id="sq-btn-wrong" hidden></button>
+        </div>
+      </div>
     </div>
     <div class="sq-tools">
       <button type="button" class="btn btn-ghost" id="sq-btn-review">背题速览</button>
@@ -515,7 +556,7 @@
         ],
         examAll: false, examCount: 20, examMs: 12 * 60 * 1000,
         perQSec: 45, quickCount: 15,
-        examSub: '从当前板块抽 20 题，到时强制收卷',
+        examSub: '答后立即反馈，到时自动交卷',
         quickSub: '碎片时间来一轮，保持手感',
         practiceSub: '不限时，答完立即看解析与记忆点',
         variantSub: '导论与四个章节串起来刷，查漏补缺',
@@ -615,6 +656,73 @@
       }
     });
 
+    // ===== 不限时练习进度 =====
+    var PRACTICE_KEY = 'mayuan-practice-v1';
+    function loadPractice() {
+      try {
+        var p = JSON.parse(localStorage.getItem(PRACTICE_KEY));
+        if (!p || !curCfg().modules.some(function (m) { return m.id === p.mod; }) && p.mod !== 'all') return null;
+        if (!Array.isArray(p.queue) || !Array.isArray(p.base) || !p.queue.length ||
+            p.base.length !== p.queue.length || new Set(p.queue).size !== p.queue.length ||
+            !p.queue.every(function (id) { return Number.isInteger(id) && ALLQ[id] && p.base.indexOf(id) >= 0; }) ||
+            !Number.isInteger(p.idx) || p.idx < 0 || p.idx >= p.queue.length) return null;
+        var item = ALLQ[p.queue[p.idx]], answered = p.picked !== null;
+        if (!Array.isArray(p.order) || p.order.length !== item.opts.length || new Set(p.order).size !== p.order.length ||
+            !p.order.every(function (i) { return Number.isInteger(i) && i >= 0 && i < item.opts.length; }) ||
+            (answered && (!Number.isInteger(p.picked) || p.picked < 0 || p.picked >= p.order.length)) ||
+            ![p.elapsed, p.answeredMs, p.questionMs].every(function (n) { return Number.isFinite(n) && n >= 0; }) ||
+            !Array.isArray(p.wrong)) return null;
+        var answeredCount = p.idx + (answered ? 1 : 0);
+        var seen = new Set();
+        if (!p.wrong.every(function (entry) {
+          if (!Array.isArray(entry) || seen.has(entry[0])) return false;
+          var i = p.queue.indexOf(entry[0]);
+          if (i < 0 || i >= answeredCount) return false;
+          seen.add(entry[0]);
+          var q = ALLQ[entry[0]];
+          return q.opts.indexOf(entry[1]) >= 0 && entry[1] !== q.opts[q.ans];
+        })) return null;
+        var currentWrong = p.wrong.find(function (entry) { return entry[0] === item.id; });
+        var pick = answered ? p.order[p.picked] : null;
+        if (answered && (pick !== item.ans ? !currentWrong || currentWrong[1] !== item.opts[pick] : currentWrong)) return null;
+        return p;
+      } catch (e) { return null; }
+    }
+    function savePractice() {
+      if (!run || run.mode !== 'practice' || run.done || !run.cur) return;
+      var now = Date.now(), cur = run.cur;
+      try {
+        localStorage.setItem(PRACTICE_KEY, JSON.stringify({
+          mod: curMod, base: run.base.map(function (q) { return q.id; }),
+          queue: run.queue.map(function (q) { return q.id; }), idx: run.idx,
+          order: cur.order, picked: cur.answered ? cur.picked : null,
+          elapsed: Math.max(0, now - run.startAt), answeredMs: run.answeredMs,
+          questionMs: cur.answered ? 0 : Math.max(0, now - cur.qStart),
+          wrong: run.wrongDetail.map(function (w) { return [w.id, w.picked]; })
+        }));
+      } catch (e) {}
+    }
+    function resumePractice() {
+      var p = loadPractice();
+      if (!p) { renderStartButtons(); return; }
+      curMod = p.mod;
+      renderSubject();
+      var answeredCount = p.idx + (p.picked === null ? 0 : 1);
+      run = {
+        mode: 'practice', base: p.base.map(function (id) { return ALLQ[id]; }),
+        queue: p.queue.map(function (id) { return ALLQ[id]; }), idx: p.idx,
+        correct: answeredCount - p.wrong.length,
+        wrongIds: p.wrong.map(function (w) { return w[0]; }),
+        wrongDetail: p.wrong.map(function (w) { return wrongEntry(ALLQ[w[0]], w[1]); }),
+        answeredMs: p.answeredMs, answeredCount: answeredCount,
+        startAt: Date.now() - p.elapsed, totalTimerId: null, done: false
+      };
+      show('quiz');
+      renderQuestion(p);
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener('pagehide', savePractice);
+
     // ===== 开始页 =====
     function subjectIds() {
       var bk = curBank(); var s = {};
@@ -626,6 +734,12 @@
       return loadSaved().filter(function (id) { return s[id]; });
     }
     function renderStartButtons() {
+      var progress = loadPractice();
+      $('sq-btn-resume').hidden = !progress;
+      if (progress) {
+        var mod = curCfg().modules.find(function (m) { return m.id === progress.mod; });
+        $('sq-resume-sub').textContent = (mod ? mod.name : '全部作业') + ' · 第 ' + (progress.idx + 1) + '/' + progress.queue.length + ' 题' + (progress.picked === null ? '' : '（已答）');
+      }
       var saved = savedForCurrent();
       var btn = $('sq-btn-wrong');
       if (saved.length > 0) {
@@ -644,6 +758,7 @@
     }
     var TOTAL_MS = 8 * 60 * 1000; // 全真模式总时长（开始一局时按科目刷新）
     function startRun(mode, list) {
+      if (mode === 'practice' && loadPractice() && !window.confirm('开始新练习会替换上次未完成的进度。确定开始吗？')) return;
       run = {
         mode: mode, // 'full' 全真总计时 | 'exam' 单题计时 | 'practice' 练习
         base: list,
@@ -664,6 +779,9 @@
       show('quiz');
       renderQuestion();
       if (mode === 'full') startTotalTimer();
+    }
+    function bankCount(total, variants) {
+      return total + ' 题' + (variants ? ' + ' + variants + ' 变式' : '');
     }
     function renderSubject() {
       var box = $('sq-subjects'); box.innerHTML = '';
@@ -689,19 +807,20 @@
         mk.className = 'btn' + (curMod === 'all' ? ' active' : '');
         var totB = 0, totV = 0;
         c.modules.forEach(function (mm) { totB += mm.bank.length; totV += (mm.variants || []).length; });
-        mk.innerHTML = '<span>全部作业</span><span class="sq-sub-name-sub">' + totB + ' 题 + ' + totV + ' 变式</span>';
+        mk.innerHTML = '<span>全部作业</span><span class="sq-sub-name-sub">' + bankCount(totB, totV) + '</span>';
         mk.addEventListener('click', function () { curMod = 'all'; renderSubject(); });
         mbox.appendChild(mk);
         c.modules.forEach(function (mm) {
           var mb = document.createElement('button');
           mb.type = 'button';
           mb.className = 'btn' + (curMod === mm.id ? ' active' : '');
-          mb.innerHTML = '<span>' + esc(mm.name) + '</span><span class="sq-sub-name-sub">' + mm.bank.length + ' 题 + ' + (mm.variants || []).length + ' 变式</span>';
+          mb.innerHTML = '<span>' + esc(mm.name) + '</span><span class="sq-sub-name-sub">' + bankCount(mm.bank.length, (mm.variants || []).length) + '</span>';
           mb.addEventListener('click', function () { curMod = mm.id; renderSubject(); });
           mbox.appendChild(mb);
         });
         var min = Math.round(c.examMs / 60000);
-        $('sq-exam-main').textContent = (c.examAll ? '全真模拟 · ' + bk.bank.length + ' 题 / ' + min + ' 分钟' : '全真模拟 · 抽 ' + c.examCount + ' 题 / ' + min + ' 分钟');
+        var examCount = c.examAll ? bk.bank.length : Math.min(c.examCount, bk.bank.length);
+        $('sq-exam-main').textContent = '限时模拟 · ' + (examCount < bk.bank.length ? '抽 ' : '') + examCount + ' 题 / ' + min + ' 分钟';
         $('sq-exam-sub').textContent = c.examSub;
         $('sq-quick-main').textContent = '单题计时快刷 · ' + c.quickCount + ' 题 × ' + c.perQSec + ' 秒';
         $('sq-quick-sub').textContent = c.quickSub;
@@ -716,10 +835,12 @@
         $('sq-practice-main').textContent = c.practiceMain; $('sq-practice-sub').textContent = c.practiceSub;
         $('sq-variant-main').textContent = c.variantMain; $('sq-variant-sub').textContent = c.variantSub;
       }
+      $('sq-btn-variant').hidden = bk.variants.length === 0;
       renderStartButtons();
     }
     $('sq-btn-exam').addEventListener('click', function () { var c = curCfg(), b = curBank(); startRun('full', c.examAll ? b.bank : shuffle(b.bank).slice(0, c.examCount)); });
     $('sq-btn-quick').addEventListener('click', function () { var c = curCfg(), b = curBank(); startRun('exam', shuffle(b.bank).slice(0, c.quickCount)); });
+    $('sq-btn-resume').addEventListener('click', resumePractice);
     $('sq-btn-practice').addEventListener('click', function () { startRun('practice', curBank().bank); });
     $('sq-btn-variant').addEventListener('click', function () { var b = curBank(); startRun('practice', b.bank.concat(b.variants)); });
     $('sq-btn-wrong').addEventListener('click', function () {
@@ -736,10 +857,11 @@
     $('sq-review-collapse').addEventListener('click', function () { setReviewOpen(false); });
 
     // ===== 答题 =====
-    function renderQuestion() {
+    function renderQuestion(progress) {
       var item = run.queue[run.idx];
-      var order = shuffle(item.opts.map(function (_, i) { return i; }));
-      run.cur = { q: item, order: order, qStart: Date.now(), answered: false, timerId: null, advanceId: null };
+      var order = progress ? progress.order : shuffle(item.opts.map(function (_, i) { return i; }));
+      var picked = progress ? progress.picked : null;
+      run.cur = { q: item, order: order, qStart: Date.now() - (progress ? progress.questionMs : 0), answered: picked !== null, picked: picked, timerId: null, advanceId: null };
 
       $('sq-progress').textContent = (run.mode === 'drill')
         ? '剩余 ' + (run.queue.length - run.idx) + ' 题'
@@ -766,6 +888,12 @@
       $('sq-timer-wrap').style.display = perQ ? 'flex' : 'none';
       $('sq-total-wrap').style.display = (run.mode === 'full') ? 'flex' : 'none';
       if (perQ) startTimer();
+      if (picked !== null) {
+        lockOptions(picked);
+        showFeedback(order[picked] === item.ans, null);
+        $('sq-btn-next').hidden = false;
+      }
+      savePractice();
     }
 
     function startTimer() {
@@ -800,6 +928,7 @@
       var cur = run.cur;
       if (!cur || cur.answered) return;
       cur.answered = true;
+      cur.picked = dispIdx;
       if (cur.timerId) { clearTimeout(cur.timerId); cur.timerId = null; }
       var right = (cur.order[dispIdx] === cur.q.ans);
       var ms = Date.now() - cur.qStart;
@@ -821,6 +950,7 @@
       if (run.mode === 'drill' && right) run.drillCleared.push(cur.q.id);
       recordStat(cur.q.id, right);
       saveState();
+      savePractice();
       showFeedback(right, null);
 
       if (run.mode === 'full') {
@@ -849,9 +979,12 @@
       cur.advanceId = setTimeout(next, 1500);
     }
 
+    function wrongEntry(q, picked) {
+      return { id: q.id, tag: q.tag, q: q.q, picked: picked, ansText: q.opts[q.ans], tip: q.tip };
+    }
     function recordWrong(q, picked) {
       run.wrongIds.push(q.id);
-      run.wrongDetail.push({ id: q.id, tag: q.tag, q: q.q, picked: picked, ansText: q.opts[q.ans], tip: q.tip });
+      run.wrongDetail.push(wrongEntry(q, picked));
       if (!run.wrongAllTime) run.wrongAllTime = loadSaved();
       if (run.wrongAllTime.indexOf(q.id) === -1) run.wrongAllTime.push(q.id);
       saveState();
@@ -861,9 +994,9 @@
       var head = prefix ? prefix + ' · ' : '';
       var html;
       if (right) {
-        html = '<div class="sq-feedback ok"><span class="sq-fb-ico">✓</span><div><strong>答对了</strong><div class="text-small sq-subtitle" style="margin-top:2px;">' + esc(run.cur.q.tip) + '</div></div></div>';
+        html = '<div class="sq-feedback ok"><span class="sq-fb-ico">✓</span><div><strong>答对了</strong><div class="sq-feedback-tip sq-subtitle">' + esc(run.cur.q.tip) + '</div></div></div>';
       } else {
-        html = '<div class="sq-feedback bad"><span class="sq-fb-ico">✕</span><div><strong>' + head + '正确答案：' + esc(run.cur.q.opts[run.cur.q.ans]) + '</strong><div class="text-small sq-subtitle" style="margin-top:2px;">' + esc(run.cur.q.tip) + '</div></div></div>';
+        html = '<div class="sq-feedback bad"><span class="sq-fb-ico">✕</span><div><strong>' + head + '正确答案：' + esc(run.cur.q.opts[run.cur.q.ans]) + '</strong><div class="sq-feedback-tip sq-subtitle">' + esc(run.cur.q.tip) + '</div></div></div>';
       }
       $('sq-feedback-wrap').innerHTML = html;
     }
@@ -917,6 +1050,9 @@
     function finish() {
       if (run.done) return;
       run.done = true;
+      if (run.mode === 'practice') {
+        try { localStorage.removeItem(PRACTICE_KEY); } catch (e) {}
+      }
       if (run.totalTimerId) { clearTimeout(run.totalTimerId); run.totalTimerId = null; }
       if (run.cur && run.cur.timerId) { clearTimeout(run.cur.timerId); run.cur.timerId = null; }
       var total = (run.mode === 'drill') ? run.base.length : run.queue.length;
@@ -945,7 +1081,7 @@
 
       $('sq-score').textContent = String(score);
       $('sq-total').textContent = String(total);
-      var modeName = run.mode === 'full' ? '全真模式' : (run.mode === 'exam' ? '单题计时' : (run.mode === 'drill' ? '错题歼灭' : '练习模式'));
+      var modeName = run.mode === 'full' ? '限时模拟' : (run.mode === 'exam' ? '单题计时' : (run.mode === 'drill' ? '错题歼灭' : '练习模式'));
       var usedSec = Math.round((Date.now() - run.startAt) / 1000);
       var usedStr = Math.floor(usedSec / 60) + ':' + (usedSec % 60 < 10 ? '0' : '') + (usedSec % 60);
       var pct = total ? Math.round(score / total * 100) : 0;
@@ -1000,6 +1136,7 @@
       if (list.length) startDrill(list);
     });
     function goHome() {
+      savePractice();
       if (run) {
         if (run.cur) {
           if (run.cur.timerId) { clearTimeout(run.cur.timerId); run.cur.timerId = null; }
@@ -1014,7 +1151,7 @@
       window.scrollTo(0, 0);
     }
     $('sq-btn-exit').addEventListener('click', function () {
-      if (run && !run.done) {
+      if (run && !run.done && run.mode !== 'practice') {
         if (!window.confirm('确定要退出本次刷题吗？未完成的进度将丢失。')) return;
       }
       goHome();
@@ -1022,7 +1159,7 @@
     $('sq-btn-home').addEventListener('click', goHome);
     window.sqHandleBack = function () {
       if (!screens.quiz.hidden || !screens.result.hidden) {
-        if (run && !run.done) {
+        if (run && !run.done && run.mode !== 'practice') {
           if (!window.confirm('确定要退出本次刷题吗？未完成的进度将丢失。')) return true;
         }
         goHome();
@@ -1151,7 +1288,10 @@
           ev.preventDefault();
         }
       } else {
-        if (k === 'Enter' || k === ' ') { next(); ev.preventDefault(); }
+        if (k === 'Enter' || k === ' ') {
+          ev.preventDefault();
+          if (!ev.repeat) next();
+        }
       }
     });
 
